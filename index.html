@@ -1,0 +1,2063 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>be;school | مدرسة البرمجة - الدرس 5-2: تنظيف البيانات وتحويلها</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        beschool: {
+                            orange: '#FF5500',
+                            orangeDark: '#E04A00',
+                            orangeLight: '#FFF4ED',
+                            navy: '#0B1B48',
+                            navyLight: '#14285D',
+                            navyDark: '#07112E',
+                            slate: '#334155',
+                            muted: '#64748B',
+                            border: '#E2E8F0',
+                            bg: '#F8FAFC',
+                            card: '#FFFFFF'
+                        }
+                    },
+                    fontFamily: {
+                        cairo: ['Cairo', 'Segoe UI', 'Tahoma', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Google Fonts Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome 6 CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #F8FAFC;
+            color: #0B1B48;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        .flashcard-inner {
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .flashcard.flipped .flashcard-inner {
+            transform: rotateY(180deg);
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F1F5F9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #FF5500;
+        }
+
+        .main-top-tab {
+            position: relative;
+            transition: all 0.25s ease;
+        }
+        .main-top-tab.active {
+            color: #FF5500;
+            background-color: #FFFFFF;
+            border-bottom: 3.5px solid #FF5500;
+            font-weight: 800;
+        }
+        .main-top-tab:not(.active) {
+            color: #64748B;
+            background-color: transparent;
+            border-bottom: 3.5px solid transparent;
+        }
+        .main-top-tab:not(.active):hover {
+            color: #0B1B48;
+            background-color: #F1F5F9;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.35s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .lab-pill { padding: .45rem .8rem; border-radius: .75rem; border-width: 2px; font-weight: 900; font-size: 12px; transition: all .2s; }
+        .dot { width: 14px; height: 14px; border-radius: 9999px; display: inline-block; transition: all .35s ease; }
+        .dot.pick { box-shadow: 0 0 0 2.5px #0B1B48, 0 0 0 4.5px #FF5500; transform: scale(1.25); }
+        .dot.dim { opacity: .28; }
+        .bar-fill { transition: width .6s cubic-bezier(.4,0,.2,1); }
+        .tf-btn, .ex-btn { transition: all .2s; }
+    </style>
+</head>
+
+<body class="min-h-screen bg-slate-900 antialiased selection:bg-orange-500 selection:text-white font-sans">
+
+    <!-- 1. الشاشة الافتتاحية الأولى (#screen-landing) -->
+    <div id="screen-landing" class="min-h-screen flex flex-col bg-[#0d1527] fade-in">
+        <div class="w-full bg-[#0d1527] text-white px-4 py-3 border-b border-slate-800/80 flex items-center justify-between">
+            <button onclick="window.close()" class="w-9 h-9 rounded-full bg-slate-800/90 text-slate-300 hover:text-white flex items-center justify-center transition" title="إغلاق">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+            <span class="text-xs sm:text-sm font-bold text-slate-200 tracking-wide">مراجعة الدرس 5-2 - Be School</span>
+            <button class="w-9 h-9 rounded-full bg-slate-800/90 text-slate-300 hover:text-white flex items-center justify-center transition" title="خيارات">
+                <i class="fa-solid fa-ellipsis text-sm"></i>
+            </button>
+        </div>
+
+        <div class="bg-gradient-to-b from-white via-orange-50/20 to-white pt-10 pb-12 px-4 sm:px-6 text-center border-b border-slate-200/60">
+            <div class="max-w-md mx-auto space-y-4">
+                <div class="inline-flex flex-col items-center select-none">
+                    <div dir="ltr" class="flex items-baseline font-black text-4xl sm:text-5xl tracking-tight leading-none">
+                        <span class="text-beschool-orange font-black">be</span><span class="text-beschool-orange font-black">;</span><span class="text-beschool-navy font-black">school</span>
+                    </div>
+                    <span class="text-sm font-black text-beschool-navy tracking-wider mt-1.5">مدرسة البرمجة</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl lg:text-4xl font-black text-[#0B1B48] leading-tight pt-2">منصة Be School للمراجعة التفاعلية</h1>
+                <p class="text-xs text-slate-500 font-bold max-w-xs mx-auto">البرمجة والذكاء الاصطناعي • الصف الثاني الثانوي 2026/2027 • الترم الثاني</p>
+            </div>
+        </div>
+
+        <div class="flex-grow flex flex-col justify-center max-w-md w-full mx-auto px-4 py-8 space-y-5">
+            <div class="bg-white rounded-3xl p-6 sm:p-7 shadow-2xl border border-slate-100 text-center space-y-4">
+                <div class="inline-flex items-center gap-1.5 bg-orange-100 text-beschool-orange px-3 py-1 rounded-full text-xs font-black">
+                    <i class="fa-solid fa-bullhorn"></i>
+                    <span>الفصل الخامس: جمع البيانات وتنقيتها • الدرس 5-2</span>
+                </div>
+                <h2 class="text-xl sm:text-2xl font-black text-beschool-navy leading-snug">تنظيف البيانات وتحويلها</h2>
+                <p class="text-xs text-slate-500 leading-relaxed font-medium">
+                    القيم المفقودة والشاذة والمكررة، تحويل نوع البيانات وتوحيد الصيغ، التحجيم (Min–Max والتوحيد القياسي)، وإعادة التشكيل (المحور، الربط، التجميع).
+                </p>
+                <div class="pt-2">
+                    <button onclick="goToNameEntryScreen()" class="w-full py-3.5 px-6 rounded-2xl bg-beschool-orange hover:bg-beschool-orangeDark text-white font-black text-base shadow-lg shadow-orange-500/30 active:scale-[0.98] transition flex items-center justify-center gap-2">
+                        <span>ابدأ المراجعة</span>
+                        <span class="text-lg">🎯</span>
+                    </button>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-md text-center">
+                <p class="text-[11px] sm:text-xs text-slate-600 font-bold leading-relaxed">مرحباً بك في الدرس الثاني من الفصل الخامس لمادة البرمجة والذكاء الاصطناعي (الترم الثاني).</p>
+            </div>
+        </div>
+        <div class="py-4 text-center text-[11px] text-slate-400">be;school © مدرسة البرمجة 2026/2027</div>
+    </div>
+
+    <!-- 2. شاشة تسجيل اسم الطالب (#screen-name-entry) -->
+    <div id="screen-name-entry" class="hidden min-h-screen flex flex-col bg-[#0d1527] fade-in">
+        <div class="w-full bg-[#0d1527] text-white px-4 py-3 border-b border-slate-800/80 flex items-center justify-between">
+            <button onclick="goToLandingScreen()" class="w-9 h-9 rounded-full bg-slate-800/90 text-slate-300 hover:text-white flex items-center justify-center transition" title="رجوع">
+                <i class="fa-solid fa-arrow-right text-sm"></i>
+            </button>
+            <span class="text-xs sm:text-sm font-bold text-slate-200">تسجيل اسم الطالب</span>
+            <div class="w-9"></div>
+        </div>
+        <div class="flex-grow flex items-center justify-center p-4">
+            <div class="max-w-md w-full bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-100 space-y-6">
+                <div class="text-center space-y-2">
+                    <div class="w-16 h-16 rounded-2xl bg-orange-100 text-beschool-orange mx-auto flex items-center justify-center text-2xl shadow-inner">
+                        <i class="fa-solid fa-pen-ruler"></i>
+                    </div>
+                    <h3 class="text-xl sm:text-2xl font-black text-beschool-navy">سجل اسمك للمتابعة</h3>
+                    <p class="text-xs text-slate-500 font-medium">أدخل اسمك لعرض نتيجتك وتقييمك في اختبار تنظيف البيانات وتحويلها (50 سؤالاً)</p>
+                </div>
+                <div class="space-y-2 text-right">
+                    <label for="studentNameInput" class="block text-xs font-black text-beschool-navy">اسم الطالب / الطالبة:</label>
+                    <div class="relative">
+                        <input type="text" id="studentNameInput" dir="rtl" placeholder="اكتب اسمك هنا..." maxlength="40"
+                            onkeypress="if(event.key === 'Enter') startPlatformWithStudentName()"
+                            class="w-full py-3.5 pr-11 pl-4 rounded-xl border-2 border-slate-200 focus:border-beschool-orange focus:outline-none text-sm font-bold text-beschool-navy placeholder:text-slate-400 transition" />
+                        <i class="fa-regular fa-id-card absolute right-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                    </div>
+                    <div id="nameErrorAlert" class="hidden text-[11px] font-bold text-rose-600 flex items-center gap-1 mt-1">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <span>يرجى إدخال اسمك للمتابعة!</span>
+                    </div>
+                </div>
+                <button onclick="startPlatformWithStudentName()" class="w-full py-3.5 px-6 rounded-2xl bg-beschool-orange hover:bg-beschool-orangeDark text-white font-black text-sm sm:text-base shadow-lg shadow-orange-500/30 active:scale-[0.98] transition flex items-center justify-center gap-2">
+                    <span>دخول المنصة والمراجعة</span>
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. المنصة التعليمية الرئيسية (#screen-main-platform) -->
+    <div id="screen-main-platform" class="hidden min-h-screen flex flex-col bg-[#F8FAFC] fade-in">
+        <header class="sticky top-0 z-50 bg-white border-b border-beschool-border shadow-xs">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="h-20 flex items-center justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <div class="flex flex-col select-none cursor-pointer group items-center sm:items-start" onclick="switchNavTab('study')">
+                            <div dir="ltr" class="flex items-baseline font-black text-3xl sm:text-4xl tracking-tight leading-none">
+                                <span class="text-beschool-orange font-black">be</span><span class="text-beschool-orange font-black">;</span><span class="text-beschool-navy font-black">school</span>
+                            </div>
+                            <span class="text-xs sm:text-sm font-black text-beschool-navy tracking-wider mt-1 text-center w-full group-hover:text-beschool-orange transition-colors">مدرسة البرمجة</span>
+                        </div>
+                        <div class="hidden md:block h-10 w-px bg-beschool-border mr-2"></div>
+                        <div class="hidden md:flex flex-col">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-black bg-orange-50 text-beschool-orange border border-orange-200/80 w-fit">
+                                <i class="fa-solid fa-graduation-cap text-[10px]"></i>
+                                منهج الحاسب والذكاء الاصطناعي 2026/2027
+                            </span>
+                            <span class="text-xs font-bold text-beschool-slate mt-1">الصف الثاني الثانوي • الفصل الخامس: جمع البيانات وتنقيتها</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 sm:gap-3">
+                        <div class="flex items-center gap-2 bg-orange-50/80 border border-orange-200 px-3 py-1.5 rounded-xl">
+                            <i class="fa-solid fa-user-check text-beschool-orange text-xs"></i>
+                            <span id="headerStudentName" class="text-xs font-black text-beschool-navy max-w-[110px] sm:max-w-xs truncate">طالب Be School</span>
+                        </div>
+                        <button onclick="exitToLanding()" title="خروج" class="p-2.5 rounded-xl border border-beschool-border hover:bg-rose-50 hover:text-rose-600 text-beschool-slate text-xs font-bold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-arrow-right-from-bracket text-xs"></i>
+                            <span class="hidden sm:inline">خروج</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-slate-50 border-t border-beschool-border">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <nav class="flex items-center justify-center sm:justify-start gap-1 sm:gap-3 text-xs sm:text-base font-bold overflow-x-auto py-1">
+                        <button id="tabNav-study" onclick="switchNavTab('study')" class="main-top-tab active flex-1 sm:flex-initial py-3 px-3 sm:px-5 rounded-t-xl flex items-center justify-center gap-2 shrink-0">
+                            <i class="fa-solid fa-book-open text-sm sm:text-base"></i><span>1. الشرح التفاعلي</span>
+                        </button>
+                        <button id="tabNav-revision" onclick="switchNavTab('revision')" class="main-top-tab flex-1 sm:flex-initial py-3 px-3 sm:px-5 rounded-t-xl flex items-center justify-center gap-2 shrink-0">
+                            <i class="fa-solid fa-layer-group text-sm sm:text-base"></i><span>2. المراجعة السريعة</span>
+                        </button>
+                        <button id="tabNav-book-solutions" onclick="switchNavTab('book-solutions')" class="main-top-tab flex-1 sm:flex-initial py-3 px-3 sm:px-5 rounded-t-xl flex items-center justify-center gap-2 shrink-0">
+                            <i class="fa-solid fa-book-bookmark text-sm sm:text-base text-beschool-orange"></i><span>3. حل تمارين الكتاب</span>
+                        </button>
+                        <button id="tabNav-questions" onclick="switchNavTab('questions')" class="main-top-tab flex-1 sm:flex-initial py-3 px-3 sm:px-5 rounded-t-xl flex items-center justify-center gap-2 shrink-0">
+                            <i class="fa-solid fa-circle-question text-sm sm:text-base"></i><span>4. الاختبار (50 سؤالاً)</span>
+                        </button>
+                    </nav>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+            <!-- Banner Header -->
+            <div class="bg-white rounded-2xl p-5 sm:p-7 border border-beschool-border shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="space-y-1.5">
+                    <div class="flex items-center gap-2 text-xs font-bold text-beschool-muted">
+                        <span>الفصل الخامس: جمع البيانات وتنقيتها</span>
+                        <i class="fa-solid fa-chevron-left text-[10px]"></i>
+                        <span class="text-beschool-orange font-black">الدرس 5-2</span>
+                    </div>
+                    <h1 class="text-xl sm:text-2xl lg:text-3xl font-black text-beschool-navy">تنظيف البيانات وتحويلها</h1>
+                    <p class="text-xs sm:text-sm text-beschool-muted">لماذا يجب تنظيف البيانات وتحويلها قبل التحليل؟ وما الخيارات التي يتضمنها كل إصلاح؟</p>
+                </div>
+                <button onclick="switchNavTab('questions')" class="px-5 py-2.5 rounded-xl bg-beschool-orange hover:bg-beschool-orangeDark text-white text-xs sm:text-sm font-black flex items-center gap-2 shadow-xs transition shrink-0">
+                    <i class="fa-solid fa-pen-to-square"></i><span>دخول الاختبار (50 سؤالاً)</span>
+                </button>
+            </div>
+
+            <!-- ========================================================================= -->
+            <!-- 1. تبويب الشرح (STUDY TAB) -->
+            <!-- ========================================================================= -->
+            <div id="pane-study" class="space-y-6">
+                <!-- فكرة مدخل الدرس -->
+                <div class="bg-gradient-to-r from-beschool-navy via-beschool-navyLight to-[#1e3a8a] text-white rounded-3xl p-6 sm:p-8 shadow-md relative overflow-hidden">
+                    <div class="relative z-10 space-y-3">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-black bg-beschool-orange text-white shadow-xs">
+                            <i class="fa-solid fa-bullseye"></i>
+                            <span>الفكرة الأساسية للدرس: مدخلات خاطئة ← مخرجات خاطئة!</span>
+                        </div>
+                        <h2 class="text-xl sm:text-2xl lg:text-3xl font-black leading-snug">
+                            تصلك البيانات الحقيقية <span class="text-orange-300">«غير مرتبة»</span>: خلايا فارغة، ورقم أكبر من المعقول بعشر مرات، وصف مسجل مرتين، وتواريخ مكتوبة بثلاث طرق مختلفة!
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-200 leading-relaxed max-w-3xl">
+                            قبل أن تثق في أي تحليل، يجب أن <strong class="text-white">تنظّف</strong> البيانات (تكتشف مشكلاتها وتصلحها أو تتعامل معها بطريقة صحيحة) و<strong class="text-white">تحوّلها</strong> (تجهّز صيغتها وبنيتها بما يناسب سؤالك). والقاعدة المشهورة في علوم الحاسب: <strong class="text-white">«مدخلات خاطئة — مخرجات خاطئة»</strong>، أي أن الحساب الدقيق على بيانات معيبة <strong class="text-white">سيعطي إجابة معيبة أيضاً</strong>. ويعلمك هذا الدرس كيف تحوّل البيانات الخام إلى بيانات يمكنك الاعتماد عليها فعلاً.
+                        </p>
+                        <div class="p-3 rounded-xl bg-white/10 border border-white/20 text-xs sm:text-sm font-bold">
+                            <i class="fa-solid fa-circle-question text-beschool-orange ml-1"></i>
+                            السؤال الرئيسي: لماذا يجب تنظيف البيانات وتحويلها قبل التحليل، وما الخيارات التي ينطوي عليها كل إصلاح؟
+                        </div>
+                    </div>
+                </div>
+
+                <!-- أهداف التعلم -->
+                <div class="bg-white rounded-2xl p-5 border border-beschool-border shadow-xs space-y-3">
+                    <strong class="block text-beschool-navy font-black text-sm"><i class="fa-solid fa-flag-checkered ml-1 text-beschool-orange"></i> أهداف التعلم: في نهاية هذا الدرس ستكون قادراً على أن...</strong>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700 font-bold">
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-2"><i class="fa-solid fa-check text-emerald-600 mt-1"></i><span>تشرح كيفية التعامل مع القيم المفقودة، والقيم الشاذة (المتطرفة)، والبيانات المكررة عند تنظيف مجموعة بيانات.</span></div>
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-2"><i class="fa-solid fa-check text-emerald-600 mt-1"></i><span>تصف عمليات تحويل البيانات: تحويل النوع وتوحيد الصيغ، والتحجيم، وإعادة التشكيل (المحور، الربط، التجميع).</span></div>
+                    </div>
+                </div>
+
+                <!-- خريطة الدرس -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-center text-xs">
+                    <div class="p-4 rounded-2xl bg-white border border-beschool-border shadow-xs space-y-1">
+                        <div class="w-10 h-10 mx-auto rounded-xl bg-orange-100 text-beschool-orange flex items-center justify-center text-lg"><i class="fa-solid fa-route"></i></div>
+                        <strong class="block text-beschool-navy font-black">المراحل</strong>
+                        <span class="text-beschool-muted font-bold">جمع ← تنظيف ← تحويل ← تحليل</span>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-white border border-beschool-border shadow-xs space-y-1">
+                        <div class="w-10 h-10 mx-auto rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center text-lg"><i class="fa-solid fa-square-minus"></i></div>
+                        <strong class="block text-beschool-navy font-black">القيم المفقودة</strong>
+                        <span class="text-beschool-muted font-bold">حذف • تعويض • علامة</span>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-white border border-beschool-border shadow-xs space-y-1">
+                        <div class="w-10 h-10 mx-auto rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center text-lg"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                        <strong class="block text-beschool-navy font-black">الشاذة والمكررة</strong>
+                        <span class="text-beschool-muted font-bold">حدد السبب أولاً</span>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-white border border-beschool-border shadow-xs space-y-1">
+                        <div class="w-10 h-10 mx-auto rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center text-lg"><i class="fa-solid fa-font"></i></div>
+                        <strong class="block text-beschool-navy font-black">تحويل النوع</strong>
+                        <span class="text-beschool-muted font-bold">نص ← رقم • توحيد الصيغ</span>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-white border border-beschool-border shadow-xs space-y-1">
+                        <div class="w-10 h-10 mx-auto rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg"><i class="fa-solid fa-sliders"></i></div>
+                        <strong class="block text-beschool-navy font-black">التحجيم</strong>
+                        <span class="text-beschool-muted font-bold">Min–Max • التوحيد القياسي</span>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-white border border-beschool-border shadow-xs space-y-1">
+                        <div class="w-10 h-10 mx-auto rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg"><i class="fa-solid fa-table-cells"></i></div>
+                        <strong class="block text-beschool-navy font-black">إعادة التشكيل</strong>
+                        <span class="text-beschool-muted font-bold">محور • ربط • تجميع</span>
+                    </div>
+                </div>
+
+                <!-- المحور الأول: مراحل تنظيف البيانات وتحويلها -->
+                <div class="bg-white rounded-2xl p-6 border border-beschool-border shadow-xs space-y-5">
+                    <div class="border-b border-beschool-border pb-3 flex items-center justify-between">
+                        <div>
+                            <span class="text-[11px] font-black bg-beschool-navy text-white px-2.5 py-0.5 rounded-md">المحور الأول</span>
+                            <h3 class="text-lg sm:text-xl font-black text-beschool-navy mt-1">مراحل تنظيف البيانات وتحويلها</h3>
+                        </div>
+                        <span class="text-xs font-bold text-beschool-muted hidden sm:inline">الشكل 5.2.1 في الكتاب</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+                        <div class="p-5 rounded-2xl bg-blue-50/60 border-2 border-blue-200 space-y-2 text-right">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[10px] font-black bg-blue-200 text-blue-900 px-2.5 py-0.5 rounded">تنظيف البيانات • Data Cleaning</span>
+                                <i class="fa-solid fa-broom text-blue-700 text-lg"></i>
+                            </div>
+                            <p class="text-slate-700 leading-relaxed"><strong>اكتشاف مشكلات البيانات</strong> وتصحيحها أو <strong>التعامل معها بطريقة مناسبة</strong>: إصلاح القيم <strong>المفقودة</strong> والقيم <strong>الشاذة</strong> و<strong>التكرارات</strong>.</p>
+                        </div>
+                        <div class="p-5 rounded-2xl bg-purple-50/60 border-2 border-purple-200 space-y-2 text-right">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[10px] font-black bg-purple-200 text-purple-900 px-2.5 py-0.5 rounded">تحويل البيانات • Data Transformation</span>
+                                <i class="fa-solid fa-wand-magic-sparkles text-purple-700 text-lg"></i>
+                            </div>
+                            <p class="text-slate-700 leading-relaxed">إعداد <strong>الصيغ أو البنية</strong> لتناسب <strong>السؤال وطريقة التحليل</strong>: إعادة تشكيل / ضبط مقياس البيانات لتناسب الغرض.</p>
+                        </div>
+                    </div>
+
+                    <!-- الشكل 5.2.1 -->
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                        <strong class="block text-beschool-navy font-black text-sm text-center">من البيانات الخام إلى التحليل</strong>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-center text-xs">
+                            <div class="p-3 rounded-xl bg-white border-2 border-slate-200 space-y-1"><span class="inline-flex w-6 h-6 rounded-full bg-beschool-navy text-white items-center justify-center font-black">1</span><i class="fa-solid fa-database block text-lg text-slate-500"></i><strong class="block text-beschool-navy font-black">الجمع</strong><span class="block text-[10px] text-slate-500 font-bold">الاستطلاعات والبيانات المفتوحة وواجهات برمجة التطبيقات (API)</span></div>
+                            <div class="p-3 rounded-xl bg-white border-2 border-blue-300 space-y-1"><span class="inline-flex w-6 h-6 rounded-full bg-beschool-navy text-white items-center justify-center font-black">2</span><i class="fa-solid fa-broom block text-lg text-blue-600"></i><strong class="block text-beschool-navy font-black">التنظيف</strong><span class="block text-[10px] text-slate-500 font-bold">إصلاح القيم المفقودة والشاذة والمكررة</span></div>
+                            <div class="p-3 rounded-xl bg-white border-2 border-purple-300 space-y-1"><span class="inline-flex w-6 h-6 rounded-full bg-beschool-navy text-white items-center justify-center font-black">3</span><i class="fa-solid fa-shuffle block text-lg text-purple-600"></i><strong class="block text-beschool-navy font-black">التحويل</strong><span class="block text-[10px] text-slate-500 font-bold">إعادة التنسيق والتسوية وإعادة الهيكلة</span></div>
+                            <div class="p-3 rounded-xl bg-white border-2 border-emerald-300 space-y-1"><span class="inline-flex w-6 h-6 rounded-full bg-beschool-navy text-white items-center justify-center font-black">4</span><i class="fa-solid fa-chart-column block text-lg text-emerald-600"></i><strong class="block text-beschool-navy font-black">التحليل</strong><span class="block text-[10px] text-slate-500 font-bold">الإحصاء والتصوير والتعلّم الآلي</span></div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-white border border-slate-200 text-center text-xs font-bold text-beschool-navy">«بيانات فاسدة تُنتج نتائج فاسدة» — تعتمد جودة التحليل على إعداد البيانات. <span class="text-slate-500">استخدام بيانات معيبة كما هي يؤدي إلى استنتاجات خاطئة.</span></div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-orange-50/60 border-2 border-orange-200 text-xs sm:text-sm text-slate-700 leading-relaxed space-y-2">
+                        <p><strong class="text-beschool-navy">جودة التحضير تؤثر بقوة في جودة النتائج</strong>، لكن <strong>لا توجد سلسلة إصلاح واحدة تناسب كل البيانات</strong>: فالقرارات تعتمد على <strong>نوع المشكلة</strong> و<strong>سؤال التحليل</strong>.</p>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        <strong class="text-beschool-orange font-black block mb-1"><i class="fa-solid fa-comments ml-1"></i> بعبارة أبسط</strong>
+                        كما تغسل الخضراوات وتقطّعها قبل الطهي: <strong>الغسل</strong> (إزالة الطين والأجزاء التالفة) = <strong>تنظيف</strong>، و<strong>التقطيع</strong> بالشكل الذي تحتاجه الوجبة (مكعبات للحساء، وشرائح للسلطة) = <strong>تحويل</strong>. وإذا طهوت الخضراوات بطينها، فلن يستطيع أمهر طاهٍ أن يقدّم وجبة جيدة… «مدخلات خاطئة — مخرجات خاطئة».
+                    </div>
+
+                    <!-- مختبر مدخلات خاطئة -->
+                    <div class="p-5 rounded-2xl bg-slate-50 border border-beschool-border space-y-4">
+                        <strong class="block text-beschool-navy font-black text-sm"><i class="fa-solid fa-flask ml-1 text-beschool-orange"></i> مختبر «مدخلات خاطئة — مخرجات خاطئة»: نظّف استبيان وقت الشاشة خطوة بخطوة ولاحظ كيف يتغير المتوسط</strong>
+                        <p class="text-[11px] font-bold text-slate-500">السؤال: «كم ساعة يقضيها الطالب يومياً أمام الشاشة في المتوسط؟» — يحسب البرنامج المتوسط من الخلايا التي يستطيع قراءتها كأرقام فقط.</p>
+                        <div class="flex flex-wrap gap-2" id="gigoBtns"></div>
+                        <div class="overflow-x-auto"><table class="w-full text-right text-xs border border-slate-200 rounded-xl overflow-hidden bg-white">
+                            <thead class="bg-slate-100 text-beschool-navy font-black"><tr><th class="p-2">رقم الطالب</th><th class="p-2">التاريخ</th><th class="p-2">ساعات الشاشة</th><th class="p-2">الحالة</th></tr></thead>
+                            <tbody id="gigoBody" class="divide-y divide-slate-200"></tbody>
+                        </table></div>
+                        <div class="grid grid-cols-2 gap-2 text-center">
+                            <div class="p-2.5 rounded-xl bg-white border-2 border-slate-200"><span class="block text-[10px] font-black text-beschool-muted">عدد القيم الداخلة في الحساب</span><strong id="gigoN" class="block text-lg font-black text-beschool-navy font-mono"></strong></div>
+                            <div class="p-2.5 rounded-xl bg-white border-2 border-orange-200"><span class="block text-[10px] font-black text-beschool-muted">المتوسط المحسوب</span><strong id="gigoMean" class="block text-lg font-black text-beschool-orange font-mono"></strong></div>
+                        </div>
+                        <div id="gigoExplain" class="p-3 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm text-slate-700 font-bold leading-relaxed"></div>
+                    </div>
+                </div>
+
+                <!-- المحور الثاني: التعامل مع القيم المفقودة -->
+                <div class="bg-white rounded-2xl p-6 border border-beschool-border shadow-xs space-y-5">
+                    <div class="border-b border-beschool-border pb-3 flex items-center justify-between">
+                        <div>
+                            <span class="text-[11px] font-black bg-beschool-navy text-white px-2.5 py-0.5 rounded-md">المحور الثاني</span>
+                            <h3 class="text-lg sm:text-xl font-black text-beschool-navy mt-1">التعامل مع القيم المفقودة</h3>
+                        </div>
+                        <span class="text-xs font-bold text-beschool-muted hidden sm:inline">القيمة المفقودة = قيمة غائبة</span>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-blue-50/60 border-2 border-blue-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        <strong class="text-beschool-navy">القيمة المفقودة:</strong> قيمة <strong>غائبة</strong>. وقد تسبب <strong>مشكلات في بعض الحسابات</strong> أو <strong>تغيّر النتائج</strong> بحسب <strong>مقدارها وسببها ونمطها</strong>. ومن الطرق الشائعة: <strong>الحذف</strong> أو <strong>التعويض</strong> أو <strong>الاحتفاظ بمؤشر</strong> يدل على أن القيمة مفقودة (وقد توجد طرق أخرى بحسب التحليل).
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right text-xs border border-slate-200 rounded-xl overflow-hidden">
+                            <thead class="bg-slate-100 text-beschool-navy font-black border-b border-slate-200">
+                                <tr><th class="p-3">الاستجابة</th><th class="p-3">الوصف (من الكتاب)</th><th class="p-3">متى تُطبَّق؟</th></tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 text-slate-700">
+                                <tr><td class="p-3 font-black text-beschool-navy bg-rose-50/60">الحذف</td><td class="p-3">إزالة <strong>سجل أو متغير</strong> إذا كان ذلك مناسباً و<strong>لا يفقد معلومات مهمة</strong> أو يسبب تحيزاً مهماً</td><td class="p-3">قد يناسب عندما يكون <strong>الفقد قليلاً</strong> وفقد السجلات لا يسبب تحيزاً أو خسارة مهمة</td></tr>
+                                <tr><td class="p-3 font-black text-beschool-navy bg-blue-50/60">التعويض</td><td class="p-3">تقدير <strong>قيمة بديلة</strong> بطريقة مناسبة، قد تكون بسيطة مثل <strong>الوسيط</strong> أو أكثر تقدماً</td><td class="p-3">يُختار <strong>بعد فهم سبب الفقد ونمطه</strong> وطريقة التحليل، مع <strong>فحص أثر التعويض</strong> في التوزيع والنتائج</td></tr>
+                                <tr><td class="p-3 font-black text-beschool-navy bg-amber-50/60">وضع علامة</td><td class="p-3">إنشاء <strong>مؤشر</strong> يوضح أن القيمة كانت مفقودة، أو استخدام <strong>فئة مناسبة</strong> إذا كان الغياب نفسه يحمل معنى</td><td class="p-3">عندما يكون <strong>للغياب نفسه معنى</strong> (مثل حقيقة أن شخصاً ما <strong>رفض الإجابة</strong>)</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-slate-700 leading-relaxed">
+                            <strong class="text-beschool-orange font-black block mb-1"><i class="fa-solid fa-comments ml-1"></i> بعبارة أبسط</strong>
+                            ترك طالب سؤال «دخل الأسرة» فارغاً في استبيان. إذا <strong>حذفت الصف كله</strong> ← <strong>حذف</strong>. وإذا <strong>وضعت مكانه رقماً متوقعاً</strong> (مثل الوسيط) ← <strong>تعويض</strong>. وإذا <strong>كتبت «رفض الإجابة»</strong> لأن رفضه في حد ذاته معلومة ← <strong>وضع علامة</strong>. والاختيار ليس عشوائياً؛ بل يتحدد بـ<strong>مقدار الفقد وسببه ونمطه وغرض التحليل</strong>.
+                        </div>
+                        <div class="p-4 rounded-2xl bg-amber-50 border-2 border-amber-300 text-slate-700 leading-relaxed">
+                            <strong class="text-amber-900 font-black block mb-1"><i class="fa-solid fa-triangle-exclamation ml-1"></i> فخ امتحان مهم</strong>
+                            التعويض البسيط <strong>بالمتوسط</strong> قد <strong>يغيّر توزيع البيانات ويقلل التباين</strong>، خصوصاً إذا كان الفقد <strong>كبيراً</strong>؛ لذلك يجب أن <strong>تفحص أثر الطريقة في النتائج</strong>. وإذا كان <strong>معظم العمود فارغاً</strong>، فقد يصبح ملؤه بالمتوسط <strong>اختراعاً للبيانات</strong> وليس إصلاحاً لها!
+                        </div>
+                    </div>
+
+                    <!-- مختبر القيم المفقودة -->
+                    <div class="p-5 rounded-2xl bg-slate-50 border border-beschool-border space-y-4">
+                        <strong class="block text-beschool-navy font-black text-sm"><i class="fa-solid fa-flask ml-1 text-beschool-orange"></i> مختبر القيم المفقودة: 10 طلاب، 3 منهم لم يكتبوا ساعات المذاكرة — جرّب كل استجابة وقارن أثرها</strong>
+                        <div class="flex flex-wrap gap-2" id="missBtns"></div>
+                        <div id="missRows" class="grid grid-cols-5 sm:grid-cols-10 gap-2 text-center text-xs" dir="rtl"></div>
+                        <div class="grid grid-cols-3 gap-2 text-center">
+                            <div class="p-2.5 rounded-xl bg-white border-2 border-slate-200"><span class="block text-[10px] font-black text-beschool-muted">عدد القيم في الحساب</span><strong id="missN" class="block text-lg font-black text-beschool-navy font-mono"></strong></div>
+                            <div class="p-2.5 rounded-xl bg-white border-2 border-orange-200"><span class="block text-[10px] font-black text-beschool-muted">المتوسط</span><strong id="missMean" class="block text-lg font-black text-beschool-orange font-mono"></strong></div>
+                            <div class="p-2.5 rounded-xl bg-white border-2 border-purple-200"><span class="block text-[10px] font-black text-beschool-muted">الانحراف المعياري (التشتت)</span><strong id="missSd" class="block text-lg font-black text-purple-700 font-mono"></strong></div>
+                        </div>
+                        <div id="missExplain" class="p-3 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm text-slate-700 font-bold leading-relaxed"></div>
+                    </div>
+                </div>
+
+                <!-- المحور الثالث: القيم الشاذة والبيانات المكررة -->
+                <div class="bg-white rounded-2xl p-6 border border-beschool-border shadow-xs space-y-5">
+                    <div class="border-b border-beschool-border pb-3 flex items-center justify-between">
+                        <div>
+                            <span class="text-[11px] font-black bg-beschool-navy text-white px-2.5 py-0.5 rounded-md">المحور الثالث</span>
+                            <h3 class="text-lg sm:text-xl font-black text-beschool-navy mt-1">التعامل مع القيم الشاذة والبيانات المكررة</h3>
+                        </div>
+                        <span class="text-xs font-bold text-beschool-muted hidden sm:inline">حدّد السبب قبل أن تحذف!</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm">
+                        <div class="p-4 rounded-2xl bg-slate-50 border-2 border-slate-200 space-y-1.5">
+                            <strong class="text-beschool-navy font-black"><i class="fa-solid fa-arrows-left-right-to-line ml-1 text-slate-500"></i> القيمة الشاذة</strong>
+                            <p class="text-slate-700 leading-relaxed">قيمة <strong>بعيدة عن باقي القيم</strong> (عن معظمها)، لكنها <strong>ليست خطأ بالضرورة</strong>.</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-rose-50 border-2 border-rose-200 space-y-1.5">
+                            <strong class="text-beschool-navy font-black"><i class="fa-solid fa-bug ml-1 text-rose-600"></i> القيمة غير الطبيعية</strong>
+                            <p class="text-slate-700 leading-relaxed">قيمة شاذة <strong>ناتجة عن خطأ</strong> (خطأ إدخال أو قياس).</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-amber-50 border-2 border-amber-200 space-y-1.5">
+                            <strong class="text-beschool-navy font-black"><i class="fa-solid fa-clone ml-1 text-amber-600"></i> السجلات المكررة</strong>
+                            <p class="text-slate-700 leading-relaxed">قد <strong>تغيّر الحسابات</strong>، لكن <strong>احذف السجلات المكررة فعلياً فقط</strong>.</p>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-rose-50/60 border-2 border-rose-200 text-xs sm:text-sm text-slate-700 leading-relaxed space-y-2">
+                        <p><strong class="text-beschool-navy">القيمة الشاذة</strong> قد تنتج عن <strong>خطأ إدخال أو قياس</strong>، وقد تكون <strong>قيمة حقيقية نادرة</strong>. لذلك يجب أن <strong>تتحقق من مصدر القيمة وتعريف المتغير قبل أن تعدّلها</strong>. ومعالجة القيم الشاذة <strong>تبدأ بتحديد السبب</strong>:</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <div class="p-3 rounded-xl bg-white border-2 border-rose-300"><strong class="text-rose-800"><span class="inline-flex w-5 h-5 rounded-full bg-rose-600 text-white items-center justify-center text-[10px] ml-1">1</span> السبب خطأ في الإدخال أو القياس</strong><br>← <strong>صحّح القيمة أو احذفها</strong>.</div>
+                            <div class="p-3 rounded-xl bg-white border-2 border-emerald-300"><strong class="text-emerald-800"><span class="inline-flex w-5 h-5 rounded-full bg-emerald-600 text-white items-center justify-center text-[10px] ml-1">2</span> القيمة صحيحة (تعكس الواقع)</strong><br>← <strong>لا تحذفها لمجرد أنها بعيدة</strong> عن باقي القيم؛ بل قرر وفق <strong>سؤال التحليل</strong> وبسبب تحليلي واضح.</div>
+                        </div>
+                        <p><strong class="text-beschool-navy">السجلات المكررة:</strong> لا يُحذف سجل مكرر «ظاهرياً» إلا <strong>بعد التأكد من أنه تكرار غير مقصود للملاحظة أو الحدث نفسه</strong>؛ لأن السجلات المتشابهة قد تمثل <strong>أحداثاً حقيقية منفصلة</strong>.</p>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        <strong class="text-beschool-orange font-black block mb-1"><i class="fa-solid fa-comments ml-1"></i> بعبارة أبسط</strong>
+                        في جدول أعمار طلاب الصف الثاني الثانوي وجدت طالباً عمره <strong>170 سنة</strong> ← هذا بالتأكيد <strong>خطأ في الكتابة</strong> (ربما المقصود 17) ← صحّحه إذا عرفت القيمة الصحيحة، أو احذفه. لكن إذا وجد متجر أن مبيعات أحد الأيام <strong>10 أضعاف المعتاد</strong>، فقد يكون ذلك <strong>يوم عرض حقيقياً</strong>! وإذا حذفته، فستُخفي أهم يوم في السنة. والأمر نفسه في التكرار: <strong>عميل اشترى المنتج نفسه مرتين بفاتورتين</strong>، فهذا ليس تكراراً، بل عمليتا شراء حقيقيتان.
+                    </div>
+
+                    <!-- محقق الشاذة والمكررة -->
+                    <div class="p-5 rounded-2xl bg-slate-50 border border-beschool-border space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <strong class="block text-beschool-navy font-black text-sm"><i class="fa-solid fa-magnifying-glass ml-1 text-beschool-orange"></i> محقق البيانات: اقرأ الموقف وحدد التشخيص والقرار الصحيح</strong>
+                            <span id="outScore" class="text-[11px] font-black px-2.5 py-1 rounded-full bg-white border border-slate-200 text-beschool-navy"></span>
+                        </div>
+                        <div id="outCard" class="space-y-3"></div>
+                    </div>
+                </div>
+
+                <!-- المحور الرابع: تحويل نوع البيانات -->
+                <div class="bg-white rounded-2xl p-6 border border-beschool-border shadow-xs space-y-5">
+                    <div class="border-b border-beschool-border pb-3 flex items-center justify-between">
+                        <div>
+                            <span class="text-[11px] font-black bg-beschool-navy text-white px-2.5 py-0.5 rounded-md">المحور الرابع</span>
+                            <h3 class="text-lg sm:text-xl font-black text-beschool-navy mt-1">تحويل نوع البيانات وتوحيد الصيغ</h3>
+                        </div>
+                        <span class="text-xs font-bold text-beschool-muted hidden sm:inline">النوع ≠ الصيغة/الترميز</span>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-purple-50/60 border-2 border-purple-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        يجب أن <strong>تفصل</strong> بين أمرين: <strong class="text-purple-900">تغيير نوع البيانات</strong> (مثل تحويل <strong>نص رقمي إلى رقم</strong>)، و<strong class="text-purple-900">توحيد الصيغ أو الترميز</strong> (مثل توحيد كتابة <strong>التاريخ</strong> أو <strong>القيم الفئوية</strong>). وقد تحتاج البيانات إلى <strong>تحويل واحد من هذه التحويلات أو أكثر</strong>.
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right text-xs border border-slate-200 rounded-xl overflow-hidden">
+                            <thead class="bg-slate-100 text-beschool-navy font-black border-b border-slate-200">
+                                <tr><th class="p-3">نوع التحويل</th><th class="p-3">الوصف</th><th class="p-3">مثال الكتاب</th></tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 text-slate-700">
+                                <tr><td class="p-3 font-black text-beschool-navy bg-purple-50/60">التحويل من نص إلى رقم</td><td class="p-3">تحويل الأرقام <strong>المخزّنة كنصوص</strong> إلى <strong>قيم رقمية</strong> يمكن استخدامها في الحسابات</td><td class="p-3 font-mono" dir="ltr">"١٢٣" → 123</td></tr>
+                                <tr><td class="p-3 font-black text-beschool-navy bg-sky-50/60">توحيد صيغة التاريخ</td><td class="p-3">مواءمة التواريخ ذات <strong>الصيغ المختلفة</strong> في <strong>صيغة واحدة</strong></td><td class="p-3 font-mono" dir="ltr">"2026/4/1", "01-04-2026", "01 Apr 2026" → 2026-04-01</td></tr>
+                                <tr><td class="p-3 font-black text-beschool-navy bg-emerald-50/60">توحيد طريقة الكتابة</td><td class="p-3">دمج القيم ذات <strong>المعنى الواحد</strong> في <strong>صيغة كتابة واحدة</strong></td><td class="p-3">مزيج من «ذكر/أنثى» و«M/F» ← موحَّد إلى «ذكر/أنثى»</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+                        <div class="p-4 rounded-2xl bg-rose-50/60 border-2 border-rose-200 text-slate-700 leading-relaxed">
+                            <strong class="text-rose-900 font-black block mb-1"><i class="fa-solid fa-circle-exclamation ml-1"></i> لماذا يُعد هذا مهماً؟</strong>
+                            • إذا <strong>اختلفت الصيغ أو الترميزات</strong>، فقد <strong>يتعامل البرنامج مع القيم المتشابهة على أنها مختلفة</strong> (فتصبح «ذكر» و«M» فئتين!).<br>
+                            • إذا <strong>خُزِّنت الأرقام كنصوص</strong>، فقد <strong>تفشل بعض الحسابات</strong> أو تتعامل الأداة معها <strong>كنصوص</strong>.<br>
+                            ← لذلك <strong>نفحص الأنواع والصيغ قبل التحليل</strong> بحسب الأداة المستخدمة.
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-slate-700 leading-relaxed">
+                            <strong class="text-beschool-orange font-black block mb-1"><i class="fa-solid fa-comments ml-1"></i> بعبارة أبسط</strong>
+                            إذا كتبت في Excel الرقم <strong>«٣»</strong> بالأرقام العربية كنص، ثم حاولت جمع العمود، فقد يتجاهله البرنامج تماماً! وإذا كتب نصف الفصل «ذكر» وكتب النصف الآخر «M»، فسيُظهر الرسم البياني <strong>4 فئات</strong> بدلاً من <strong>فئتين</strong>. فالتحويل هنا ليس «تجميلاً»، بل شرط لكي يكون الحساب صحيحاً.
+                        </div>
+                    </div>
+
+                    <!-- مختبر التوحيد -->
+                    <div class="p-5 rounded-2xl bg-slate-50 border border-beschool-border space-y-4">
+                        <strong class="block text-beschool-navy font-black text-sm"><i class="fa-solid fa-flask ml-1 text-beschool-orange"></i> مختبر التوحيد: الجدول نفسه قبل تحويل النوع وتوحيد الصيغ وبعده — عُدّ الفئات وجرّب الجمع</strong>
+                        <div class="flex flex-wrap gap-2" id="fmtBtns"></div>
+                        <div class="overflow-x-auto"><table class="w-full text-right text-xs border border-slate-200 rounded-xl overflow-hidden bg-white">
+                            <thead class="bg-slate-100 text-beschool-navy font-black"><tr><th class="p-2">التاريخ <span class="text-[10px] text-sky-700">(صيغة)</span></th><th class="p-2">النوع <span class="text-[10px] text-emerald-700">(ترميز فئوي)</span></th><th class="p-2">ساعات النشاط <span class="text-[10px] text-purple-700">(نوع: نص ← رقم)</span></th></tr></thead>
+                            <tbody id="fmtBody" class="divide-y divide-slate-200"></tbody>
+                        </table></div>
+                        <div id="fmtStats" class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center text-xs"></div>
+                        <div id="fmtExplain" class="p-3 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm text-slate-700 font-bold leading-relaxed"></div>
+                    </div>
+                </div>
+
+                <!-- المحور الخامس: التحويل الكمي والتوحيد القياسي -->
+                <div class="bg-white rounded-2xl p-6 border border-beschool-border shadow-xs space-y-5">
+                    <div class="border-b border-beschool-border pb-3 flex items-center justify-between">
+                        <div>
+                            <span class="text-[11px] font-black bg-beschool-navy text-white px-2.5 py-0.5 rounded-md">المحور الخامس</span>
+                            <h3 class="text-lg sm:text-xl font-black text-beschool-navy mt-1">التحويل الكمي (التحجيم) والتوحيد القياسي</h3>
+                        </div>
+                        <span class="text-xs font-bold text-beschool-muted hidden sm:inline">التحجيم = تغيير مقياس المتغيرات</span>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-emerald-50/60 border-2 border-emerald-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        <strong class="text-beschool-navy">التحجيم</strong> يغيّر <strong>مقياس المتغيرات</strong> عندما تكون <strong>الخوارزمية حساسة للمقياس</strong>. ففي بعض الخوارزميات الحساسة للمقياس، قد يكون للمتغير ذي <strong>النطاق الأكبر تأثير أكبر لمجرد مقياسه</strong>. وعندئذٍ نستخدم طريقة تحجيم مناسبة مثل <strong>تحجيم Min–Max</strong> أو <strong>التوحيد القياسي</strong>.
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right text-xs border border-slate-200 rounded-xl overflow-hidden">
+                            <thead class="bg-slate-100 text-beschool-navy font-black border-b border-slate-200">
+                                <tr><th class="p-3">الطريقة</th><th class="p-3">الوصف</th><th class="p-3">الغرض الرئيسي</th><th class="p-3">المعادلة</th></tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 text-slate-700">
+                                <tr><td class="p-3 font-black text-beschool-navy bg-emerald-50/60">تحجيم Min–Max<br><span class="text-[10px] text-slate-500">(التحويل الكمي)</span></td><td class="p-3">تحويل البيانات إلى <strong>نطاق من 0 إلى 1</strong> باستخدام حدّيها (أصغر وأكبر قيمة)</td><td class="p-3">وضع المتغيرات في <strong>نطاقات متقاربة</strong> عندما تحتاج الخوارزمية إلى ذلك</td><td class="p-3 font-mono whitespace-nowrap" dir="ltr">x' = (x − min) / (max − min)</td></tr>
+                                <tr><td class="p-3 font-black text-beschool-navy bg-purple-50/60">التوحيد القياسي</td><td class="p-3">تحويل البيانات إلى صيغة <strong>متوسطها 0</strong> و<strong>انحرافها المعياري 1</strong></td><td class="p-3">التعبير عن <strong>بُعد القيمة عن المتوسط</strong> بوحدات من الانحراف المعياري</td><td class="p-3 font-mono whitespace-nowrap" dir="ltr">z = (x − μ) / σ</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-slate-700 leading-relaxed space-y-1">
+                            <strong class="text-emerald-800 font-black block"><i class="fa-solid fa-arrows-left-right ml-1"></i> تحجيم Min–Max</strong>
+                            <p>يحوّل <strong>كل متغير</strong> إلى نطاق من <strong>0 إلى 1</strong>: فتصبح أصغر قيمة 0 وأكبر قيمة 1. ويمكن أن يساعد ذلك الخوارزمية الحساسة للمقياس على التعامل مع متغيرات مختلفة <strong>دون أن يسيطر أحدها بسبب نطاقه</strong> — <strong>لكنه ليس مطلوباً في كل تحليل</strong>.</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-slate-700 leading-relaxed space-y-1">
+                            <strong class="text-purple-800 font-black block"><i class="fa-solid fa-bell ml-1"></i> التوحيد القياسي</strong>
+                            <p>يطرح <strong>المتوسط</strong> من كل قيمة ثم يقسم الناتج على <strong>الانحراف المعياري</strong>، فيصبح متوسط البيانات المستخدمة في الحساب <strong>0</strong> وانحرافها المعياري <strong>1</strong>. والقيمة الجديدة = <strong>عدد الانحرافات المعيارية التي تبعدها القيمة عن المتوسط</strong> (مع اعتماد التفسير على شكل التوزيع).</p>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        <strong class="text-beschool-orange font-black block mb-1"><i class="fa-solid fa-comments ml-1"></i> بعبارة أبسط</strong>
+                        تخيّل خوارزمية تقيس «التشابه» بين الطلاب باستخدام الطول (بالسنتيمتر: من 150 إلى 185) وساعات المذاكرة (من 1 إلى 5). سيبدو فرق <strong>30 سم</strong> في الطول «ضخماً»، وسيبدو فرق <strong>4 ساعات</strong> في المذاكرة «ضئيلاً»… ليس لأن الطول أهم، بل <strong>لأن أرقامه أكبر</strong>! والتحجيم يجعل المتغيرين «يتحدثان باللغة نفسها».
+                    </div>
+
+                    <!-- مختبر التحجيم -->
+                    <div class="p-5 rounded-2xl bg-slate-50 border border-beschool-border space-y-4">
+                        <strong class="block text-beschool-navy font-black text-sm"><i class="fa-solid fa-flask ml-1 text-beschool-orange"></i> مختبر التحجيم: 5 طلاب — من الطالب الأقرب إلى «أحمد»؟ تتغير الإجابة بحسب المقياس!</strong>
+                        <div class="flex flex-wrap gap-2" id="scBtns"></div>
+                        <div class="overflow-x-auto"><table class="w-full text-center text-xs border border-slate-200 rounded-xl overflow-hidden bg-white">
+                            <thead class="bg-slate-100 text-beschool-navy font-black"><tr><th class="p-2 text-right">الطالب</th><th class="p-2">الطول</th><th class="p-2">ساعات المذاكرة</th><th class="p-2">البُعد عن أحمد</th></tr></thead>
+                            <tbody id="scBody" class="divide-y divide-slate-200 font-mono"></tbody>
+                        </table></div>
+                        <div id="scRange" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-bold"></div>
+                        <div id="scExplain" class="p-3 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm text-slate-700 font-bold leading-relaxed"></div>
+                    </div>
+                </div>
+
+                <!-- المحور السادس: إعادة تشكيل البيانات -->
+                <div class="bg-white rounded-2xl p-6 border border-beschool-border shadow-xs space-y-5">
+                    <div class="border-b border-beschool-border pb-3 flex items-center justify-between">
+                        <div>
+                            <span class="text-[11px] font-black bg-beschool-navy text-white px-2.5 py-0.5 rounded-md">المحور السادس</span>
+                            <h3 class="text-lg sm:text-xl font-black text-beschool-navy mt-1">إعادة تشكيل البيانات حسب الغرض</h3>
+                        </div>
+                        <span class="text-xs font-bold text-beschool-muted hidden sm:inline">الشكل 5.2.2 في الكتاب</span>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-amber-50/60 border-2 border-amber-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        <strong class="text-beschool-navy">إعادة تشكيل البيانات:</strong> تغيير <strong>بنية الجدول</strong> أو <strong>دمج الجداول</strong> أو <strong>تلخيصها</strong> بما يناسب السؤال. ومن عملياتها: <strong>التحويل المحوري (Pivot)</strong> و<strong>الربط</strong> و<strong>التجميع</strong>.
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right text-xs border border-slate-200 rounded-xl overflow-hidden">
+                            <thead class="bg-slate-100 text-beschool-navy font-black border-b border-slate-200">
+                                <tr><th class="p-3">العملية</th><th class="p-3">الوصف</th><th class="p-3">مثال الكتاب</th></tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 text-slate-700">
+                                <tr><td class="p-3 font-black text-beschool-navy bg-sky-50/60">التحويل المحوري (Pivot)<br><span class="text-[10px] text-slate-500">المحور</span></td><td class="p-3">تحويل البيانات بين <strong>شكل طويل وعريض</strong> وفق صفوف وأعمدة محددة (صفوف طويلة ← جدول صفوف × أعمدة)</td><td class="p-3">إعادة تشكيل بيانات التاريخ والمنتج والمبيعات المرتبة عمودياً إلى جدول <strong>«التاريخ × المنتج»</strong></td></tr>
+                                <tr><td class="p-3 font-black text-beschool-navy bg-emerald-50/60">الربط (Join)</td><td class="p-3"><strong>دمج</strong> بيانات من <strong>جداول متعددة</strong> باستخدام <strong>مفتاح أو شرط مطابق</strong> (عنصر مشترك)</td><td class="p-3">ربط سجل الطالب وورقة الدرجات عبر <strong>«رقم الطالب»</strong> في جدول واحد</td></tr>
+                                <tr><td class="p-3 font-black text-beschool-navy bg-orange-50/60">التجميع (Aggregation)</td><td class="p-3">حساب <strong>المجاميع والمتوسطات</strong> وما إلى ذلك <strong>لكل مجموعة</strong> وتلخيصها</td><td class="p-3">حساب <strong>الإجمالي الشهري</strong> من المبيعات اليومية</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+                        <div class="p-4 rounded-2xl bg-blue-50/60 border-2 border-blue-200 text-slate-700 leading-relaxed">
+                            <strong class="text-blue-900 font-black block mb-1"><i class="fa-solid fa-circle-info ml-1"></i> الغرض أولاً!</strong>
+                            العملية التي ستُجريها <strong>تعتمد على غرض التحليل</strong>. فمثلاً إذا أردت معرفة <strong>«اتجاهات المبيعات الشهرية»</strong>، فستحتاج إلى <strong>تجميع</strong> بيانات المبيعات اليومية <strong>حسب الشهر</strong>. والمهم: <strong>وضّح غرض التحليل أولاً</strong>، ثم خطط لكيفية إعادة تشكيل البيانات.
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-slate-700 leading-relaxed">
+                            <strong class="text-beschool-orange font-black block mb-1"><i class="fa-solid fa-comments ml-1"></i> بعبارة أبسط</strong>
+                            <strong>المحور</strong> = «إعادة ترتيب الجدول» من صفوف كثيرة طويلة إلى جدول متقاطع سهل القراءة. <strong>الربط</strong> = «دمج» جدولين معاً عبر عمود مشترك (رقم الطالب). <strong>التجميع</strong> = «تلخيص» كل مجموعة في رقم واحد (إجمالي الشهر، متوسط الفصل).
+                        </div>
+                    </div>
+
+                    <!-- مختبر إعادة التشكيل -->
+                    <div class="p-5 rounded-2xl bg-slate-50 border border-beschool-border space-y-4">
+                        <strong class="block text-beschool-navy font-black text-sm"><i class="fa-solid fa-flask ml-1 text-beschool-orange"></i> مختبر إعادة التشكيل: اختر العملية وشاهد الجدول «قبل» و«بعد»</strong>
+                        <div class="flex flex-wrap gap-2" id="rsBtns"></div>
+                        <div class="grid grid-cols-1 lg:grid-cols-11 gap-3 items-center">
+                            <div class="lg:col-span-5 space-y-1"><span class="inline-block text-[10px] font-black bg-slate-500 text-white px-2 py-0.5 rounded">قبل</span><div id="rsBefore" class="space-y-2"></div></div>
+                            <div class="lg:col-span-1 text-center text-beschool-orange text-2xl"><i id="rsArrow" class="fa-solid fa-arrow-left"></i><span id="rsOp" class="block text-[11px] font-black text-beschool-navy"></span></div>
+                            <div class="lg:col-span-5 space-y-1"><span class="inline-block text-[10px] font-black bg-beschool-navy text-white px-2 py-0.5 rounded">بعد</span><div id="rsAfter"></div></div>
+                        </div>
+                        <div id="rsExplain" class="p-3 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm text-slate-700 font-bold leading-relaxed"></div>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-gradient-to-l from-orange-50 to-amber-50 border-2 border-orange-200 text-xs sm:text-sm text-beschool-navy font-bold leading-relaxed">
+                        <strong class="block text-beschool-orange font-black mb-1"><i class="fa-solid fa-star ml-1"></i> الفكرة الرئيسة</strong>
+                        <strong>التحضير يحدد الجودة.</strong> أصلح القيم المفقودة (<strong>احذف أو عوّض أو ضع علامة</strong>)، واحكم على القيم الشاذة <strong>حسب السبب</strong>، وأزل <strong>التكرارات الحقيقية</strong>، وحوّل أنواع البيانات ووحّد الصيغ، وأعد ضبط المقياس <strong>بالتحويل الكمي أو التوحيد القياسي</strong> حتى لا يهيمن أي متغير بحكم حجمه، وأعد التشكيل (<strong>المحور، الربط، التجميع</strong>) ليناسب السؤال — <strong>مدخلات خاطئة — مخرجات خاطئة</strong>.
+                    </div>
+                </div>
+
+                <!-- إجابة السؤال الرئيسي -->
+                <div class="bg-white rounded-2xl p-6 border-2 border-blue-200 shadow-xs space-y-3">
+                    <span class="text-xs font-black bg-blue-600 text-white px-3 py-1 rounded-lg"><i class="fa-solid fa-circle-question ml-1"></i> إجابة السؤال الرئيسي</span>
+                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        لماذا ننظف البيانات ونحوّلها؟ يكتشف <strong>التنظيف</strong> مشكلات مثل <strong>القيم المفقودة وغير المعتادة والتكرارات</strong>، ويعالجها بحسب <strong>سببها ونمطها وسؤال التحليل</strong>؛ فلا يُحذف سجل مكرر ظاهرياً أو قيمة بعيدة <strong>قبل التحقق</strong>. ويجب <strong>الفصل بين تغيير نوع البيانات وتوحيد الصيغ والترميز</strong>. وإذا كانت الخوارزمية <strong>حساسة للمقياس</strong>، يمكن استخدام <strong>Min–Max</strong> أو <strong>التوحيد القياسي</strong>، ولا يلزم التحجيم لكل تحليل. كما تعيد عمليات <strong>Pivot والربط والتجميع</strong> تشكيل الجداول لتناسب السؤال. <strong>كل قرار يحتاج إلى تبرير وفحص لأثره في النتائج.</strong>
+                    </p>
+                </div>
+            </div>
+
+            <!-- ========================================================================= -->
+            <!-- 2. تبويب المراجعة (REVISION TAB) -->
+            <!-- ========================================================================= -->
+            <div id="pane-revision" class="hidden space-y-6">
+                <div class="bg-white rounded-2xl p-6 border border-beschool-border shadow-xs space-y-5">
+                    <div class="border-b border-beschool-border pb-3 flex items-center justify-between">
+                        <div>
+                            <span class="text-[11px] font-black bg-beschool-navy text-white px-2.5 py-0.5 rounded-md">أداة الاستذكار السريع</span>
+                            <h3 class="text-lg sm:text-xl font-black text-beschool-navy mt-1">بطاقات مفاهيم الدرس 5-2 (انقر لقلب البطاقة)</h3>
+                        </div>
+                        <span class="text-xs font-bold text-beschool-muted">12 بطاقة امتحانية</span>
+                    </div>
+                    <div id="flashcardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                </div>
+
+                <!-- خلاصة ليلة الامتحان -->
+                <div class="bg-white rounded-2xl p-6 sm:p-8 border border-beschool-border shadow-xs space-y-6">
+                    <div class="border-b border-beschool-border pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <span class="text-[11px] font-black bg-orange-100 text-beschool-orange px-2.5 py-0.5 rounded-md">خلاصة ليلة الامتحان</span>
+                            <h3 class="text-lg sm:text-xl font-black text-beschool-navy mt-1">تذكر دائماً (أهم مفاتيح الدرس 5-2)</h3>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="readSummaryAloudL52()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-orange-50 hover:text-beschool-orange text-beschool-navy text-xs font-bold transition flex items-center gap-1.5">
+                                <i id="ttsIcon52" class="fa-solid fa-volume-high"></i>
+                                <span id="ttsLabel52">استمع إلى الملخص صوتياً</span>
+                            </button>
+                            <button onclick="copySummaryTextL52()" class="px-3.5 py-2 rounded-xl bg-beschool-navy hover:bg-beschool-navyLight text-white text-xs font-bold transition flex items-center gap-1.5">
+                                <i class="fa-regular fa-copy"></i>
+                                <span id="copyBtnLabel52">نسخ الملخص</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+                        <div class="p-4 rounded-xl bg-slate-50 border border-beschool-border space-y-2">
+                            <div class="flex items-center gap-2 text-beschool-orange font-black"><i class="fa-solid fa-route"></i><span>1. المراحل والتعريفات:</span></div>
+                            <p class="text-beschool-slate leading-relaxed">
+                                <strong>الجمع ← التنظيف ← التحويل ← التحليل</strong>.<br>
+                                <strong>التنظيف</strong> = اكتشاف المشكلات وإصلاحها (مفقودة، شاذة، مكررة) — بعد الجمع.<br>
+                                <strong>التحويل</strong> = تجهيز الصيغ/البنية للسؤال (نوع، مقياس، تشكيل).<br>
+                                <strong>مدخلات خاطئة ← مخرجات خاطئة</strong>.
+                            </p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 border border-beschool-border space-y-2">
+                            <div class="flex items-center gap-2 text-beschool-orange font-black"><i class="fa-solid fa-square-minus"></i><span>2. القيم المفقودة:</span></div>
+                            <p class="text-beschool-slate leading-relaxed">
+                                <strong>حذف</strong> ← فقد قليل لا يسبب تحيزاً.<br>
+                                <strong>تعويض</strong> (مثل الوسيط) ← بعد فهم سبب الفقد ونمطه + افحص أثره.<br>
+                                <strong>وضع علامة</strong> ← عندما يكون للغياب نفسه معنى (رفض الإجابة).<br>
+                                التعويض بالمتوسط ← <strong>يغير التوزيع ويقلل التباين</strong>.
+                            </p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 border border-beschool-border space-y-2">
+                            <div class="flex items-center gap-2 text-beschool-orange font-black"><i class="fa-solid fa-triangle-exclamation"></i><span>3. الشاذة والمكررة:</span></div>
+                            <p class="text-beschool-slate leading-relaxed">
+                                <strong>شاذة</strong> = بعيدة عن باقي القيم (ليست خطأ بالضرورة). <strong>غير طبيعية</strong> = شاذة بسبب خطأ.<br>
+                                ابدأ بـ<strong>تحديد السبب</strong>: خطأ ← صحّح أو احذف • حقيقية ← احتفظ (قرر حسب السؤال).<br>
+                                <strong>المكرر</strong>: احذف التكرار غير المقصود فقط بعد التحقق.
+                            </p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 border border-beschool-border space-y-2">
+                            <div class="flex items-center gap-2 text-beschool-orange font-black"><i class="fa-solid fa-sliders"></i><span>4. النوع والمقياس والتشكيل:</span></div>
+                            <p class="text-beschool-slate leading-relaxed">
+                                <strong>نوع</strong>: "١٢٣" ← 123 • <strong>صيغة/ترميز</strong>: تواريخ، M/F ← ذكر/أنثى (افصل بينهما).<br>
+                                <strong>Min–Max</strong> ← 0 إلى 1 • <strong>التوحيد القياسي</strong> ← متوسط 0 وانحراف 1 (للخوارزميات الحساسة للمقياس).<br>
+                                <strong>محور</strong> ← التاريخ × المنتج • <strong>ربط</strong> ← رقم الطالب • <strong>تجميع</strong> ← الإجمالي الشهري.
+                            </p>
+                        </div>
+                        <div class="md:col-span-2 p-4 rounded-xl bg-rose-50 border-2 border-rose-200 space-y-2">
+                            <div class="flex items-center gap-2 text-rose-700 font-black"><i class="fa-solid fa-triangle-exclamation"></i><span>5. فخاخ الامتحان:</span></div>
+                            <p class="text-beschool-slate leading-relaxed">
+                                • التنظيف يحدث <strong>بعد</strong> الجمع وليس قبله.<br>
+                                • ليست كل قيمة شاذة خطأً، وليس كل سجلين متشابهين تكراراً.<br>
+                                • <strong>Min–Max = 0 إلى 1</strong>، و<strong>التوحيد القياسي = متوسط 0 وانحراف 1</strong> (لا تخلط بينهما!).<br>
+                                • التحجيم <strong>ليس مطلوباً في كل تحليل</strong>.<br>
+                                • التعويض بالمتوسط في عمود معظمه فارغ = <strong>اختراع للبيانات</strong>.<br>
+                                • <strong>الربط</strong> يحتاج إلى عنصر مشترك (مفتاح)، و<strong>المحور</strong> يغيّر بنية جدول واحد.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========================================================================= -->
+            <!-- 3. تبويب حل تمارين الكتاب (BOOK SOLUTIONS TAB) -->
+            <!-- ========================================================================= -->
+            <div id="pane-book-solutions" class="space-y-6 hidden">
+                <div class="bg-gradient-to-r from-orange-500 to-amber-500 text-white rounded-2xl p-6 sm:p-7 shadow-xs space-y-2 text-right">
+                    <div class="inline-flex items-center gap-2 bg-white/20 px-3 py-1 rounded-lg text-xs font-black">
+                        <i class="fa-solid fa-award"></i>
+                        <span>حلول نموذجية وشاملة لكافة تدريبات الدرس 5-2</span>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-black">حل جميع تدريبات وأسئلة كتاب الوزارة + تمارين إضافية تفاعلية</h2>
+                    <p class="text-xs sm:text-sm text-orange-50 font-medium leading-relaxed">
+                        توقف وفكر، المثال المحلول، سؤال نمط الامتحان (6 درجات)، تدرّب 1 و 2، فكّر كمهندس، طبّق ما تعلمته، التمارين، فكّر وتحدَّ نفسك — ثم صالة التدريب: صح وخطأ، توصيل، إكمال، وأسئلة مقالية بنماذج إجابة.
+                    </p>
+                </div>
+
+                <!-- توقف وفكر -->
+                <div class="bg-white rounded-2xl p-6 border border-beschool-border shadow-xs space-y-4">
+                    <span class="text-xs font-black bg-blue-100 text-blue-800 px-3 py-1 rounded-lg">حل أسئلة «توقف وفكر» في الدرس 5-2</span>
+                    <div class="space-y-3 text-xs sm:text-sm">
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-slate-700">
+                            <p class="font-bold text-beschool-navy">السؤال 1: خلية فارغة في استبيان — هل تحذف الصف، أم تملؤها، أم تضع عليها علامة؟ ما الذي يحدد ذلك؟</p>
+                            <p class="text-emerald-900 bg-emerald-50 p-2.5 rounded-lg border border-emerald-200 font-bold">الإجابة: لا توجد إجابة واحدة لكل الحالات؛ يحدد القرارَ <strong>مقدار الفقد وسببه ونمطه وغرض التحليل</strong>. لو الفقد قليل وحذف الصف لا يسبب تحيزاً ← <strong>حذف</strong>. لو نحتاج القيمة وفهمنا سبب الفقد ← <strong>تعويض</strong> مناسب (مثل الوسيط) مع فحص أثره. لو الغياب نفسه له معنى (رفض الإجابة) ← <strong>وضع علامة</strong>.</p>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-slate-700">
+                            <p class="font-bold text-beschool-navy">السؤال 2: الطول بالسنتيمتر والوزن بالكيلوغرام — لماذا قد تهيمن الأرقام الأكبر على التحليل؟</p>
+                            <p class="text-emerald-900 bg-emerald-50 p-2.5 rounded-lg border border-emerald-200 font-bold">الإجابة: في <strong>الخوارزميات الحساسة للمقياس</strong> (مثل التي تحسب المسافة بين النقاط)، يكون للمتغير ذي <strong>النطاق الأكبر</strong> تأثير أكبر <strong>لمجرد مقياسه</strong> لا لأهميته؛ ففرق 20 سم يبدو أكبر من فرق 5 كجم. والحل: <strong>تحجيم Min–Max</strong> أو <strong>التوحيد القياسي</strong> حتى لا يسيطر متغير بسبب نطاقه.</p>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-slate-700">
+                            <p class="font-bold text-beschool-navy">السؤال 3 (بجوار المثال المحلول): هل يوم مبيعات ضخم في متجر ما دائماً خطأ — أم قد يكون حقيقياً؟</p>
+                            <p class="text-emerald-900 bg-emerald-50 p-2.5 rounded-lg border border-emerald-200 font-bold">الإجابة: <strong>قد يكون حقيقياً</strong> (يوم عرض أو تخفيضات أو عيد). القيمة الشاذة ليست خطأ بالضرورة؛ نتحقق من المصدر (الفواتير، سجل العروض). إن كان خطأ إدخال نصححه أو نحذفه، وإن كان حقيقياً <strong>نحتفظ به</strong> ونقرر وفق سؤال التحليل.</p>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-slate-700">
+                            <p class="font-bold text-beschool-navy">السؤال 4 (بجوار تدرّب 2): إذا كان معظم العمود فارغاً، فهل ملؤه بالمتوسط يساعد — أم يخترع بيانات؟</p>
+                            <p class="text-emerald-900 bg-emerald-50 p-2.5 rounded-lg border border-emerald-200 font-bold">الإجابة: <strong>يخترع بيانات</strong> غالباً؛ فمعظم القيم ستصبح رقماً واحداً، فيتغير التوزيع ويقل التباين بشدة وتبدو البيانات أدق مما هي. الأفضل وضع علامة أو عدم الاعتماد على العمود (أو إعادة الجمع إن كان أساسياً للسؤال). ولهذا كان الخيار (د) في تدرّب 2(1) غير مناسب.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- المثال المحلول -->
+                <div class="bg-white rounded-2xl p-6 border border-beschool-border shadow-xs space-y-4">
+                    <span class="text-xs font-black bg-purple-100 text-purple-800 px-3 py-1 rounded-lg">حل «المثال المحلول»</span>
+                    <div class="space-y-3 text-xs sm:text-sm">
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                            <strong class="text-beschool-navy block font-black">1. ضع علامة (○) أو (✗):</strong>
+                            <p>أ) تنظيف البيانات هو عمل يُجرى قبل جمع البيانات: <strong class="text-rose-700">(✗)</strong> — التنظيف ترتيب للبيانات المجمعة، ويُجرى <strong>بعد</strong> الجمع.</p>
+                            <p>ب) استجابات القيم المفقودة هي الحذف والتعويض ووضع العلامة — ثلاث استجابات: <strong class="text-emerald-700">(○)</strong> — صحيح كاستجابات للقيم المفقودة.</p>
+                            <p>جـ) جميع القيم الشاذة ناتجة عن أخطاء إدخال أو قياس، لذا يجب حذفها دائماً: <strong class="text-rose-700">(✗)</strong> — تشمل القيم الشاذة القيم غير الطبيعية الناتجة عن الأخطاء <strong>والقيم التي تعكس الواقع</strong>؛ لا تُحذف دائماً.</p>
+                            <p>د) التوحيد القياسي يحوّل البيانات إلى صيغة متوسطها 0 وانحرافها المعياري 1: <strong class="text-emerald-700">(○)</strong> — تعريف صحيح.</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                            <strong class="text-beschool-navy block font-black">2. المطابقة:</strong>
+                            <p>• 1. تحويل البيانات إلى نطاق من 0 إلى 1: <strong>(جـ) التحويل الكمي</strong>.</p>
+                            <p>• 2. معالجة تربط مجموعات بيانات مختلفة عبر عنصر مشترك: <strong>(ب) الربط</strong>.</p>
+                            <p>• 3. معالجة تحسب المجاميع والمتوسطات لكل مجموعة وتلخصها: <strong>(أ) التجميع</strong>.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- سؤال نمط الامتحان -->
+                <div class="bg-white rounded-2xl p-6 border-2 border-beschool-orange shadow-xs space-y-4">
+                    <div class="flex items-center justify-between border-b border-beschool-border pb-2">
+                        <span class="text-xs font-black bg-beschool-orange text-white px-3 py-1 rounded-lg">سؤال نمط الامتحان المقالي [6 درجات]</span>
+                        <span class="text-xs font-bold text-beschool-navy">سلم توزيع الدرجات المقترح</span>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-orange-50/70 border border-orange-200 font-bold text-beschool-navy text-xs sm:text-sm">
+                        نص السؤال: «اشرح، باستخدام "مدخلات خاطئة — مخرجات خاطئة"، لماذا يهم تحضير البيانات بقدر أهمية التحليل نفسه. [6 درجات] (استعن بـ: إصلاح واحد للتنظيف وتحويل واحد).»
+                    </div>
+                    <div class="space-y-2 text-xs sm:text-sm">
+                        <div class="p-2.5 rounded-lg bg-white border border-slate-200"><strong>1. معنى القاعدة [درجتان]:</strong> الحساب الدقيق على بيانات معيبة <strong>لا يزال يعطي إجابة معيبة</strong>؛ فالأداة تحسب ما يُعطى لها بدقة لكنها لا تكتشف عيوب البيانات، فجودة النتيجة <strong>محدودة بجودة المدخلات</strong>.</div>
+                        <div class="p-2.5 rounded-lg bg-white border border-slate-200"><strong>2. مثال إصلاح بالتنظيف [درجتان]:</strong> إدخال «9999 ساعة» في استبيان وقت الشاشة يرفع المتوسط إلى آلاف الساعات. بعد <strong>التحقق من السبب</strong> (خطأ إدخال) نصححه أو نحذفه/نعامله كمفقود، فيعود المتوسط منطقياً (≈ 3 ساعات). (أو: حذف <strong>التكرار غير المقصود</strong> حتى لا يُحسب الرد مرتين).</div>
+                        <div class="p-2.5 rounded-lg bg-white border border-slate-200"><strong>3. مثال تحويل + الخلاصة [درجتان]:</strong> تواريخ مكتوبة بثلاث صيغ تجعل البرنامج يعدّ اليوم الواحد ثلاثة أيام؛ <strong>توحيد صيغة التاريخ</strong> يجعل التجميع حسب اليوم صحيحاً (أو: تحويل "١٢٣" من نص إلى رقم كي لا تفشل الحسابات). إذن التحضير يحدد الجودة، ولا يُنقذ أي تحليل دقيق بيانات لم تُحضَّر.</div>
+                    </div>
+                </div>
+
+                <!-- تدرب 1 و 2 -->
+                <div class="bg-white rounded-2xl p-6 border border-beschool-border shadow-xs space-y-4">
+                    <span class="text-xs font-black bg-emerald-100 text-emerald-800 px-3 py-1 rounded-lg">حل أسئلة «تدرّب 1 و 2»</span>
+                    <div class="space-y-3 text-xs sm:text-sm">
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                            <strong class="text-beschool-navy block font-black">تدرّب 1:</strong>
+                            <p>1. المعالجة التي تملأ الأجزاء المفقودة بقيم مثل المتوسط أو الوسيط: <strong>التعويض</strong>.</p>
+                            <p>2. المعالجة التي تحوّل البيانات إلى نطاق من 0 إلى 1: <strong>التحويل الكمي (تحجيم Min–Max)</strong>.</p>
+                            <p>3. المعالجة التي تحوّل البيانات إلى صيغة متوسطها 0 وانحرافها المعياري 1: <strong>التوحيد القياسي</strong>.</p>
+                            <p>4. العملية التي تربط مجموعات بيانات متعددة عبر عنصر مشترك: <strong>الربط</strong>.</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                            <strong class="text-beschool-navy block font-black">تدرّب 2:</strong>
+                            <p>(1) الخيار الذي <strong>لا</strong> يُعد استجابة مناسبة: <strong>(د) التعويض بالمتوسط وتحليل البيانات في العناصر التي يكون معظم بياناتها مفقوداً</strong> — يخترع معظم القيم ويشوه التوزيع ويقلل التباين. (أ، ب، جـ استجابات مناسبة).</p>
+                            <p>(2) موقف 1 (مواءمة تواريخ بصيغ مختلطة "2026/4/1" و"01-04-2026" و"01 Apr 2026"): <strong>(أ) تحويل نوع البيانات (توحيد صيغة التاريخ)</strong>. موقف 2 (مقارنة متغيرات بوحدات ومقاييس مختلفة مثل الطول والوزن): <strong>(ب) التحويل الكمي</strong>.</p>
+                            <p>(3) الوصف الأدق للتعامل مع القيم الشاذة: <strong>(ب) حدد السبب أولاً؛ صححها أو احذفها إذا كانت ناتجة عن أخطاء إدخال، واحتفظ بها من حيث المبدأ إذا كانت تعكس الواقع</strong>. (أ: ليست كلها أخطاء، جـ: قد تؤثر بشدة في التحليل، د: لا يوجد حل واحد دائم).</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- فكر كمهندس وطبق ما تعلمته -->
+                <div class="bg-white rounded-2xl p-6 border border-beschool-border shadow-xs space-y-4">
+                    <span class="text-xs font-black bg-amber-100 text-amber-900 px-3 py-1 rounded-lg">حل ورشة «فكّر كمهندس: ابحث ثم قرر» وسؤال «طبّق ما تعلمته»</span>
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm space-y-2 text-slate-700">
+                        <p class="font-bold text-beschool-navy">فكّر كمهندس (استبيان وقت الشاشة اليومي: خلايا فارغة، إدخال «9999» ساعة، تواريخ بثلاث طرق، صفان متطابقان) — نموذج إجابة:</p>
+                        <p><strong>1. افحص البيانات:</strong> (أ) <strong>الخلايا الفارغة</strong> = قيمة مفقودة ← تقلل حجم البيانات وقد تحيّز المتوسط إن كان من لم يُجب مختلفاً عن الباقي. (ب) <strong>«9999» ساعة</strong> = قيمة شاذة ← ترفع المتوسط إلى رقم مستحيل. (جـ) <strong>التواريخ بثلاث صيغ</strong> = مشكلة صيغة ← يُعامَل اليوم الواحد كأيام مختلفة عند التجميع. (د) <strong>الصفان المتطابقان</strong> = تكرار محتمل ← يُحسب الرد مرتين فيزيد وزنه.</p>
+                        <p><strong>2. قرّر إصلاحاً وخطره:</strong> للقيم المفقودة أنظر إلى <strong>مقدار الفقد وسببه ونمطه</strong> لا النسبة وحدها: لو قليلة وعشوائية قد أحذفها، ولو للغياب معنى أضع علامة (خطر التعويض بالمتوسط: يقلل التباين ويخترع بيانات). وبالنسبة لـ«9999» أتحقق من <strong>مصدرها وتعريف المتغير</strong> أولاً: اليوم 24 ساعة فقط، فهي إما <strong>خطأ</strong> أو <strong>وحدة مختلفة</strong> (دقائق مثلاً) أو <strong>رمز</strong> معناه «لا أعرف» — فأصححها إن عرفت الصواب، وإلا أعاملها كمفقودة. والصفان المتطابقان أحذف أحدهما <strong>فقط بعد التأكد</strong> أنهما نفس الطالب ونفس الرد.</p>
+                        <p><strong>3. خطط للتحويل:</strong> أوحّد صيغة التاريخ (مثلاً YYYY-MM-DD) حتى أستطيع التجميع حسب اليوم. وهل يحتاج التحليل لتحجيم عمود وقت الشاشة؟ <strong>غالباً لا</strong> إذا كنا نحسب متوسطاً بسيطاً؛ نحتاجه فقط إن استخدمنا خوارزمية حساسة للمقياس مع متغيرات أخرى (وحينها Min–Max أو التوحيد القياسي). <strong>الإصلاح الأكثر احتمالاً لتشويه النتائج:</strong> التعامل الخاطئ مع «9999» (تركها يضخم المتوسط) أو التعويض بالمتوسط إن كان الفقد كبيراً. الاختيار الصحيح: ☑ <strong>تنظيفه وتحويله أولاً</strong> — بدلاً من «تحليل الجدول الخام كما هو».</p>
+
+                        <p class="font-bold text-beschool-navy pt-2">طبّق ما تعلمته (مبيعات كل يوم للمنتجات A وB وC في صفوف منفصلة، والمدير يريد صفاً لكل يوم وعموداً لكل منتج، ثم الإجمالي الشهري لكل منتج):</p>
+                        <p><strong>عملية إعادة التشكيل المطلوبة:</strong> <strong>التحويل المحوري (Pivot)</strong> — من الشكل الطويل إلى جدول متقاطع «التاريخ × المنتج». <strong>العملية الأخرى للإجمالي الشهري لكل منتج:</strong> <strong>التجميع</strong> — جمع المبيعات اليومية حسب الشهر لكل منتج.</p>
+                    </div>
+                </div>
+
+                <!-- التمارين -->
+                <div class="bg-white rounded-2xl p-6 border border-beschool-border shadow-xs space-y-4">
+                    <span class="text-xs font-black bg-beschool-navy text-white px-3 py-1 rounded-lg">حل التمارين الختامية وفكّر وتحدَّ نفسك</span>
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm space-y-2 text-slate-700">
+                        <p><strong>تمرين 1 (اختبر فهمك):</strong> أجب عن أسئلة «تدرّب» دون الرجوع إلى «ملحوظة مهمة»، ثم راجع إجاباتك من الحلول أعلاه وبطاقات المراجعة.</p>
+                        <p><strong>تمرين 2 — إكمال الفراغات:</strong> (1) <strong>تنظيف البيانات</strong> — (2) <strong>تحويل البيانات</strong> — (3) <strong>التعويض</strong> — (4) <strong>تحجيم Min–Max (التحويل الكمي)</strong> — (5) <strong>التوحيد القياسي</strong>.</p>
+                        <p><strong>تمرين 3 (1) — الخيار الذي يمثل تحويل نوع البيانات:</strong> <strong>(ب) توحيد صيغ مثل "2026/4/1" و"01 Apr 2026" إلى "01-04-2026"</strong>. (أ تعويض، جـ تحويل كمي، د تجميع).</p>
+                        <p><strong>تمرين 3 (2) — الوصف الأدق للتحويل الكمي والتوحيد القياسي:</strong> <strong>(جـ) يُستخدم التحويل الكمي لمواءمة البيانات ذات الوحدات المختلفة في صورة قابلة للمقارنة</strong>. (أ: هذا وصف التوحيد القياسي، ب: هذا وصف التحويل الكمي، د: التوحيد القياسي لا يهدف لتكبير المقياس).</p>
+                        <p><strong>تمرين 3 (3) — محور أم ربط أم تجميع:</strong> 1. ربط سجل الطالب وورقة الدرجات عبر «رقم الطالب» ← <strong>(ب) الربط</strong>. 2. حساب الإجماليات الشهرية من المبيعات اليومية ← <strong>(جـ) التجميع</strong>. 3. إعادة تشكيل مبيعات المنتجات اليومية في جدول «التاريخ × المنتج» ← <strong>(أ) المحور</strong>.</p>
+                        <p class="pt-2 border-t border-slate-200"><strong>فكّر وتحدَّ نفسك — تأمّل (لماذا قد يؤدي «ملء» البيانات المفقودة أحياناً إلى تضليل أكبر من تركها فارغة؟):</strong> لأن القيم المملوءة <strong>تبدو كأنها بيانات حقيقية</strong> وهي تقدير؛ فالتعويض بالمتوسط مثلاً يغير التوزيع ويقلل التباين فيعطي ثقة زائفة. وإن كان الفقد غير عشوائي (مثلاً من يرفضون الإجابة يختلفون عن غيرهم) فإن الملء يخفي هذا الاختلاف تماماً، بينما الترك مع علامة يُبقي الحقيقة ظاهرة.</p>
+                        <p><strong>تحدَّ (عمود استبيان 70% من إجاباته فارغة):</strong> لن <strong>أعوّض</strong> بالمتوسط لأنني سأخترع 70% من القيم. أفضّل <strong>وضع علامة</strong> (فئة «لم يُجب») إن كان للغياب معنى، أو <strong>حذف العمود</strong> من التحليل إن لم يكن ضرورياً للسؤال، مع ذكر ذلك صراحة. <strong>الشرط الوحيد الذي قد يغيّر اختياري:</strong> <strong>سبب الفقد ونمطه</strong> — مثلاً لو كان الفراغ يعني «لا ينطبق» (سؤال لمن يملك هاتفاً فقط) فالعلامة هي الأنسب، ولو كان العمود أساسياً للسؤال فالأفضل إعادة جمع البيانات.</p>
+                    </div>
+                </div>
+
+                <!-- صالة التدريب: صح وخطأ -->
+                <div class="bg-white rounded-2xl p-6 border-2 border-emerald-300 shadow-xs space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-beschool-border pb-2">
+                        <span class="text-xs font-black bg-emerald-600 text-white px-3 py-1 rounded-lg"><i class="fa-solid fa-dumbbell ml-1"></i> صالة التدريب (1): صواب أم خطأ؟ — 20 عبارة مع تصحيح فوري</span>
+                        <span id="tfScore" class="text-[11px] font-black px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800"></span>
+                    </div>
+                    <div id="tfList" class="space-y-2.5 text-xs sm:text-sm"></div>
+                    <button onclick="resetTF()" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-[11px] font-black text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-rotate-right ml-1"></i> إعادة التمرين</button>
+                </div>
+
+                <!-- صالة التدريب: توصيل -->
+                <div class="bg-white rounded-2xl p-6 border-2 border-emerald-300 shadow-xs space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-beschool-border pb-2">
+                        <span class="text-xs font-black bg-emerald-600 text-white px-3 py-1 rounded-lg"><i class="fa-solid fa-link ml-1"></i> صالة التدريب (2): وصّل المصطلح بوصفه</span>
+                        <span class="text-[11px] font-bold text-beschool-muted">اختر من القائمة المجاورة لكل مصطلح، ثم اضغط «صحّح»</span>
+                    </div>
+                    <div id="matchList" class="space-y-2 text-xs sm:text-sm"></div>
+                    <div class="flex flex-wrap gap-2 items-center">
+                        <button onclick="checkMatch()" class="px-4 py-2 rounded-xl bg-beschool-navy hover:bg-beschool-navyLight text-white text-xs font-black"><i class="fa-solid fa-check-double ml-1"></i> صحّح</button>
+                        <button onclick="renderMatch()" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-black text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-rotate-right ml-1"></i> إعادة</button>
+                        <span id="matchResult" class="text-xs font-black"></span>
+                    </div>
+                </div>
+
+                <!-- صالة التدريب: إكمال -->
+                <div class="bg-white rounded-2xl p-6 border-2 border-emerald-300 shadow-xs space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-beschool-border pb-2">
+                        <span class="text-xs font-black bg-emerald-600 text-white px-3 py-1 rounded-lg"><i class="fa-solid fa-pen ml-1"></i> صالة التدريب (3): أكمل الفراغ بالكلمة المناسبة</span>
+                        <span id="fillScore" class="text-[11px] font-black px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800"></span>
+                    </div>
+                    <div id="fillList" class="space-y-2.5 text-xs sm:text-sm"></div>
+                </div>
+
+                <!-- صالة التدريب: مقالي وفكر كمهندس -->
+                <div class="bg-white rounded-2xl p-6 border-2 border-emerald-300 shadow-xs space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-beschool-border pb-2">
+                        <span class="text-xs font-black bg-emerald-600 text-white px-3 py-1 rounded-lg"><i class="fa-solid fa-feather ml-1"></i> صالة التدريب (4): أسئلة مقالية وفكّر كمهندس — أجب في ورقة أولاً، ثم اكشف نموذج الإجابة</span>
+                    </div>
+                    <div id="essayAccordion" class="space-y-3 text-xs sm:text-sm"></div>
+                </div>
+            </div>
+
+            <!-- ========================================================================= -->
+            <!-- 4. تبويب الاختبار (QUIZ TAB) -->
+            <!-- ========================================================================= -->
+            <div id="pane-questions" class="space-y-6 hidden">
+                <div class="max-w-3xl mx-auto bg-white rounded-2xl p-6 sm:p-8 border border-beschool-border shadow-xs space-y-6">
+                    <div class="border-b border-beschool-border pb-4 flex items-center justify-between">
+                        <div>
+                            <span class="text-[11px] font-black bg-orange-100 text-beschool-orange px-2.5 py-0.5 rounded-md">اختبار تفاعلي مصحح ذاتياً • اختياري</span>
+                            <h3 class="text-lg sm:text-xl font-black text-beschool-navy mt-1">بنك أسئلة الدرس 5-2 (50 سؤالاً تحليلياً ودقيقاً)</h3>
+                        </div>
+                        <div class="text-left font-mono">
+                            <span class="text-xs text-beschool-muted block font-bold">السؤال</span>
+                            <span class="text-base font-black text-beschool-orange"><span id="activeQIndex">1</span> / <span id="totalQCount">50</span></span>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-3 rounded-xl border border-beschool-border">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-[11px] font-black text-beschool-slate"><i class="fa-solid fa-list-check ml-1 text-beschool-orange"></i> الانتقال السريع للأسئلة:</span>
+                            <span class="text-[10px] text-beschool-muted font-bold" id="quizAnsweredBadge">تمت الإجابة: 0 / 50</span>
+                        </div>
+                        <div id="quickNavGrid" class="grid grid-cols-10 gap-1.5 text-center"></div>
+                    </div>
+
+                    <div id="quizContainer" class="space-y-4"></div>
+
+                    <div class="pt-4 border-t border-beschool-border flex items-center justify-between gap-2">
+                        <button id="btnPrevQ" onclick="prevQuestion()" class="px-4 py-2 rounded-xl text-xs font-bold text-beschool-slate hover:bg-slate-100 transition hidden">
+                            <i class="fa-solid fa-arrow-right ml-1"></i> السابق
+                        </button>
+                        <div class="flex-1"></div>
+                        <button id="btnNextQ" onclick="nextQuestion()" class="px-6 py-2.5 rounded-xl bg-beschool-orange hover:bg-beschool-orangeDark text-white text-xs sm:text-sm font-black transition flex items-center gap-1.5 shadow-xs">
+                            <span>السؤال التالي</span>
+                            <i class="fa-solid fa-arrow-left mr-1"></i>
+                        </button>
+                    </div>
+
+                    <div id="quizScoreboard" class="hidden text-center py-6 space-y-5 bg-slate-50 rounded-2xl border border-beschool-border p-6">
+                        <div id="scoreIconContainer" class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto shadow-sm">
+                            <i class="fa-solid fa-trophy"></i>
+                        </div>
+                        <h4 class="text-xl sm:text-2xl font-black text-beschool-navy">اكتمل التقييم بنجاح!</h4>
+                        <p class="text-sm font-black text-beschool-orange">الطالب: <span id="quizStudentNameDisplay">طالب متميز</span></p>
+                        <p id="quizScoreText" class="text-sm font-bold text-beschool-slate">درجتك المستحقة: 50 من 50</p>
+                        <div id="motivationCard" class="max-w-xl mx-auto p-4 sm:p-5 rounded-2xl border text-right space-y-2 shadow-xs transition"></div>
+                        <div class="max-w-xl mx-auto bg-white p-3 rounded-xl border border-beschool-border text-xs text-beschool-slate space-y-1">
+                            <p id="quizStatsDetails">صحيحة: 50 | غير صحيحة: 0</p>
+                        </div>
+                        <div class="flex flex-wrap justify-center gap-3 pt-2">
+                            <button onclick="resetQuizEngine()" class="px-5 py-2.5 rounded-xl bg-beschool-orange hover:bg-beschool-orangeDark text-white text-xs sm:text-sm font-bold transition flex items-center gap-2 shadow-xs">
+                                <i class="fa-solid fa-rotate-right"></i><span>إعادة الاختبار بالكامل</span>
+                            </button>
+                            <button onclick="switchNavTab('study')" class="px-5 py-2.5 rounded-xl bg-white border border-beschool-border text-beschool-navy text-xs sm:text-sm font-bold hover:bg-slate-100 transition flex items-center gap-2">
+                                <i class="fa-solid fa-book-open"></i><span>مراجعة الشرح</span>
+                            </button>
+                        </div>
+                        <div class="pt-6 border-t border-beschool-border text-right space-y-4">
+                            <h5 class="text-sm sm:text-base font-black text-beschool-navy flex items-center gap-2">
+                                <i class="fa-solid fa-clipboard-check text-beschool-orange"></i><span>مراجعة تفصيلية لجميع الأسئلة الـ 50:</span>
+                            </h5>
+                            <div id="quizReviewList" class="space-y-3"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <footer class="bg-white border-t border-beschool-border py-8 mt-12">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-5 text-center md:text-right">
+                <div class="flex flex-col items-center md:items-start leading-tight select-none">
+                    <div dir="ltr" class="flex items-baseline font-black text-2xl sm:text-3xl tracking-tight leading-none">
+                        <span class="text-beschool-orange font-black">be</span><span class="text-beschool-orange font-black">;</span><span class="text-beschool-navy font-black">school</span>
+                    </div>
+                    <span class="text-xs sm:text-sm font-black text-beschool-navy mt-1">مدرسة البرمجة</span>
+                    <span class="text-[11px] text-beschool-muted mt-1">الدرس 5-2: تنظيف البيانات وتحويلها • الصف الثاني الثانوي</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        let currentStudentName = "";
+
+        function goToNameEntryScreen() {
+            document.getElementById('screen-landing').classList.add('hidden');
+            const nameScreen = document.getElementById('screen-name-entry');
+            nameScreen.classList.remove('hidden');
+            const input = document.getElementById('studentNameInput');
+            if (input) input.focus();
+        }
+
+        function goToLandingScreen() {
+            document.getElementById('screen-name-entry').classList.add('hidden');
+            document.getElementById('screen-landing').classList.remove('hidden');
+        }
+
+        function startPlatformWithStudentName() {
+            const input = document.getElementById('studentNameInput');
+            const errAlert = document.getElementById('nameErrorAlert');
+            const val = input ? input.value.trim() : "";
+
+            if (!val) {
+                if (errAlert) errAlert.classList.remove('hidden');
+                if (input) input.focus();
+                return;
+            }
+
+            if (errAlert) errAlert.classList.add('hidden');
+            currentStudentName = val;
+
+            const headerNameElem = document.getElementById('headerStudentName');
+            if (headerNameElem) headerNameElem.innerText = currentStudentName;
+
+            const scoreNameElem = document.getElementById('quizStudentNameDisplay');
+            if (scoreNameElem) scoreNameElem.innerText = currentStudentName;
+
+            document.getElementById('screen-name-entry').classList.add('hidden');
+            document.getElementById('screen-main-platform').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function exitToLanding() {
+            document.getElementById('screen-main-platform').classList.add('hidden');
+            document.getElementById('screen-name-entry').classList.add('hidden');
+            document.getElementById('screen-landing').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function switchNavTab(targetTab) {
+            const tabs = ['study', 'revision', 'book-solutions', 'questions'];
+            tabs.forEach(t => {
+                const pane = document.getElementById('pane-' + t);
+                const navBtn = document.getElementById('tabNav-' + t);
+                if (pane) pane.classList.add('hidden');
+                if (navBtn) navBtn.classList.remove('active');
+            });
+
+            const activePane = document.getElementById('pane-' + targetTab);
+            const activeNavBtn = document.getElementById('tabNav-' + targetTab);
+            if (activePane) activePane.classList.remove('hidden');
+            if (activeNavBtn) activeNavBtn.classList.add('active');
+
+            window.scrollTo({ top: 120, behavior: 'smooth' });
+        }
+
+        // ===================== المختبرات التفاعلية للدرس 5-2 =====================
+        const pill = (on, col) => on
+            ? `lab-pill border-${col}-400 bg-${col}-50 text-${col}-800`
+            : 'lab-pill border-slate-200 bg-white text-slate-500 hover:bg-slate-100';
+        function shuffleIdx(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+        const fmtNum = (v, d = 2) => (Math.round(v * Math.pow(10, d)) / Math.pow(10, d)).toString();
+
+        // ----- مختبر مدخلات خاطئة — مخرجات خاطئة -----
+        const GIGO_ROWS = [
+            { id: 'S01', date: '2026/4/1', h: '3' },
+            { id: 'S02', date: '01-04-2026', h: '' },
+            { id: 'S03', date: '01 Apr 2026', h: '9999' },
+            { id: 'S04', date: '2026/4/1', h: '4' },
+            { id: 'S04', date: '2026/4/1', h: '4', dup: true },
+            { id: 'S05', date: '2026/4/2', h: '٥' },
+            { id: 'S06', date: '02-04-2026', h: '2' }
+        ];
+        const GIGO_STEPS = [
+            ['<i class="fa-solid fa-file-circle-exclamation ml-1"></i> 0. حلّل الجدول الخام كما هو', 'rose'],
+            ['<i class="fa-solid fa-font ml-1"></i> 1. حوّل النوع ووحّد الصيغ', 'purple'],
+            ['<i class="fa-solid fa-clone ml-1"></i> 2. احذف التكرار الحقيقي', 'amber'],
+            ['<i class="fa-solid fa-magnifying-glass ml-1"></i> 3. تحقّق من «9999»', 'sky'],
+            ['<i class="fa-solid fa-flag ml-1"></i> 4. ضع علامة على المفقود', 'emerald']
+        ];
+        let gigoStep = 0;
+        function normDate(s) {
+            const mon = { Apr: '04' };
+            let m;
+            if ((m = s.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/))) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+            if ((m = s.match(/^(\d{2})-(\d{2})-(\d{4})$/))) return `${m[3]}-${m[2]}-${m[1]}`;
+            if ((m = s.match(/^(\d{2}) ([A-Za-z]{3}) (\d{4})$/))) return `${m[3]}-${mon[m[2]]}-${m[1]}`;
+            return s;
+        }
+        function setGigo(k) {
+            gigoStep = k;
+            document.getElementById('gigoBtns').innerHTML = GIGO_STEPS.map((s, i) => `<button onclick="setGigo(${i})" class="${pill(i === k, s[1])}">${s[0]}</button>`).join('');
+            const used = [];
+            const rows = GIGO_ROWS.map(r => {
+                let h = r.h, date = r.date, status = '', cls = '', strike = false;
+                const isText = /[٠-٩]/.test(h);
+                if (k >= 1) { date = normDate(date); if (isText) h = String('٠١٢٣٤٥٦٧٨٩'.indexOf(h)); }
+                if (r.dup) {
+                    if (k >= 2) { strike = true; status = '<span class="text-amber-700">تكرار غير مقصود (نفس الطالب ونفس الرد) ← حُذف</span>'; }
+                    else status = '<span class="text-amber-700">⚠ تكرار — يُحسب مرتين!</span>';
+                } else if (r.h === '9999') {
+                    if (k >= 3) { h = ''; status = '<span class="text-sky-700">تحققنا: خطأ إدخال (اليوم 24 ساعة فقط!) ← أصبحت قيمة مفقودة</span>'; }
+                    else status = '<span class="text-rose-700">⚠ قيمة شاذة ضخمة</span>';
+                } else if (r.h === '') {
+                    status = k >= 4 ? '<span class="text-emerald-700">علامة: «لم يُجب» (مستبعدة من المتوسط)</span>' : '<span class="text-slate-500">خلية فارغة — يتجاهلها البرنامج</span>';
+                } else if (isText) {
+                    status = k >= 1 ? '<span class="text-purple-700">تحوّل من النص «٥» إلى الرقم 5</span>' : '<span class="text-purple-700">⚠ نص وليس رقماً — لا يستطيع البرنامج حسابه</span>';
+                } else status = '<span class="text-emerald-700">سليمة</span>';
+                if (r.h === '' && k >= 4) h = '';
+                if (r.h === '9999' && k >= 4) status = '<span class="text-emerald-700">خطأ إدخال ← مفقودة + علامة «يُراجع المصدر»</span>';
+                const num = (!strike && h !== '' && !/[٠-٩]/.test(h)) ? +h : null;
+                if (num !== null) used.push(num);
+                cls = strike ? 'line-through opacity-50 bg-amber-50' : (status.includes('⚠') ? 'bg-rose-50/50' : '');
+                const dateCls = (k >= 1) ? 'text-sky-800' : 'text-slate-700';
+                const hShow = h === '' ? (k >= 4 ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-black">NA • مفقودة</span>' : '<span class="text-slate-300">— فارغة —</span>') : h;
+                return `<tr class="${cls}"><td class="p-2 font-mono font-black">${r.id}</td><td class="p-2 font-mono ${dateCls}" dir="ltr">${date}</td><td class="p-2 font-mono font-black">${hShow}</td><td class="p-2 text-[11px] font-bold">${status}</td></tr>`;
+            }).join('');
+            document.getElementById('gigoBody').innerHTML = rows;
+            const mean = used.reduce((a, b) => a + b, 0) / used.length;
+            document.getElementById('gigoN').innerText = used.length;
+            document.getElementById('gigoMean').innerText = fmtNum(mean, 1) + ' ساعة';
+            const msgs = [
+                '<i class="fa-solid fa-triangle-exclamation text-rose-600 ml-1"></i> حسب البرنامج المتوسط <strong>بدقة 100%</strong>… والنتيجة <strong>أكثر من 2000 ساعة في اليوم</strong>! الحساب ليس خاطئاً، بل <strong>البيانات هي المعيبة</strong>: القيمة «9999» مسيطرة، والصف المكرر يُحسب مرتين، و«٥» مخزنة كنص فتجاهلها البرنامج. وهذا بالضبط <strong>«مدخلات خاطئة — مخرجات خاطئة»</strong>.',
+                '<i class="fa-solid fa-font text-purple-600 ml-1"></i> <strong>تحويل النوع</strong>: «٥» (نص) أصبحت 5 (رقم) فدخلت في الحساب. و<strong>توحيد الصيغة</strong>: أصبحت التواريخ الثلاثة المختلفة بصيغة واحدة 2026-04-01 (حتى لا تنقسم إلى 3 أيام إذا جمّعنا حسب اليوم!). لاحظ أن هذين نوعان مختلفان من التحويل. لكن المتوسط ما زال غير صحيح بسبب 9999.',
+                '<i class="fa-solid fa-clone text-amber-600 ml-1"></i> تأكدنا أن الصف الثاني للطالب S04 هو <strong>الملاحظة نفسها تماماً</strong> (الطالب نفسه، والتاريخ نفسه، والرد نفسه)، أي أنه <strong>تكرار غير مقصود</strong> فحذفناه. ولو كانا يومين مختلفين، لكانا حدثين حقيقيين لا يُحذفان.',
+                '<i class="fa-solid fa-magnifying-glass text-sky-600 ml-1"></i> قبل حذف «9999» <strong>تحققنا من المصدر وتعريف المتغير</strong>: «ساعات الشاشة اليومية» لا يمكن أن تزيد على 24، أي أنها <strong>خطأ إدخال</strong> (أو رمز معناه «لا أعرف»). ولأننا لا نعرف القيمة الصحيحة، تعاملنا معها كقيمة مفقودة. لاحظ أن المتوسط عاد منطقياً: <strong>3.5 ساعة</strong>!',
+                '<i class="fa-solid fa-circle-check text-emerald-600 ml-1"></i> الخطوة الأخيرة: لم نخترع أرقاماً للخانات المفقودة؛ بل <strong>وضعنا علامة «مفقودة»</strong> وحسبنا المتوسط من القيم المعروفة، مع توضيح أن بيانات 2 من 6 طلاب ناقصة. طريقة الحساب لم تتغير منذ البداية — الذي تغيّر هو <strong>جودة المدخلات</strong>. ولاحظ أيضاً: لا يوجد ترتيب إلزامي واحد لكل حالات التنظيف.'
+            ];
+            document.getElementById('gigoExplain').innerHTML = msgs[k];
+        }
+
+        // ----- مختبر القيم المفقودة -----
+        const MISS = [2, 3, null, 3, 4, null, 5, 6, null, 8];
+        const missModes = {
+            obs: ['<i class="fa-solid fa-eye ml-1"></i> البيانات كما هي', 'slate'],
+            del: ['<i class="fa-solid fa-trash ml-1"></i> الحذف', 'rose'],
+            mean: ['<i class="fa-solid fa-equals ml-1"></i> تعويض بالمتوسط', 'blue'],
+            med: ['<i class="fa-solid fa-arrows-to-dot ml-1"></i> تعويض بالوسيط', 'sky'],
+            flag: ['<i class="fa-solid fa-flag ml-1"></i> وضع علامة', 'amber']
+        };
+        let missMode = 'obs';
+        function statsOf(a) { const n = a.length, m = a.reduce((s, x) => s + x, 0) / n; const sd = Math.sqrt(a.reduce((s, x) => s + (x - m) * (x - m), 0) / n); return { n, m, sd }; }
+        function setMiss(m) {
+            missMode = m;
+            document.getElementById('missBtns').innerHTML = Object.keys(missModes).map(k => `<button onclick="setMiss('${k}')" class="${pill(k === m, missModes[k][1])}">${missModes[k][0]}</button>`).join('');
+            const obs = MISS.filter(x => x !== null);
+            const so = statsOf(obs);
+            const sorted = obs.slice().sort((a, b) => a - b);
+            const med = sorted.length % 2 ? sorted[(sorted.length - 1) / 2] : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2;
+            let vals = [];
+            document.getElementById('missRows').innerHTML = MISS.map((v, i) => {
+                let show, cls;
+                if (v !== null) { show = v; cls = 'border-slate-200 bg-white text-beschool-navy'; vals.push(v); }
+                else if (m === 'del') { show = '<i class="fa-solid fa-xmark"></i>'; cls = 'border-rose-300 bg-rose-50 text-rose-400 line-through opacity-60'; }
+                else if (m === 'mean') { show = fmtNum(so.m, 1); cls = 'border-blue-400 bg-blue-50 text-blue-800'; vals.push(so.m); }
+                else if (m === 'med') { show = fmtNum(med, 1); cls = 'border-sky-400 bg-sky-50 text-sky-800'; vals.push(med); }
+                else if (m === 'flag') { show = '<span class="text-[10px]">لم يُجب</span>'; cls = 'border-amber-400 bg-amber-50 text-amber-800'; }
+                else { show = '?'; cls = 'border-dashed border-slate-300 bg-slate-100 text-slate-400'; }
+                return `<div class="p-2 rounded-xl border-2 ${cls} space-y-0.5"><span class="block text-[10px] text-slate-400 font-bold">ط${i + 1}</span><strong class="block font-mono font-black">${show}</strong></div>`;
+            }).join('');
+            const s = statsOf(vals);
+            document.getElementById('missN').innerText = (m === 'flag') ? `${s.n} + 3 علامات` : s.n;
+            document.getElementById('missMean').innerText = fmtNum(s.m, 2);
+            document.getElementById('missSd').innerText = fmtNum(s.sd, 2);
+            const ex = {
+                obs: '<i class="fa-solid fa-hand-pointer text-beschool-orange ml-1"></i> لدينا 10 طلاب و<strong>3 خانات فارغة (30%)</strong>. يحسب البرنامج تلقائياً باستخدام القيم السبع المعروفة. جرّب الاستجابات الثلاث وقارن <strong>المتوسط</strong> و<strong>التشتت</strong>.',
+                del: `<i class="fa-solid fa-trash text-rose-600 ml-1"></i> <strong>الحذف:</strong> حذفنا 3 سجلات من 10 (30%!). المتوسط والتشتت مثل البيانات المعروفة، لكننا فقدنا معلومات. الحذف <strong>يناسب إذا كان الفقد قليلاً</strong> ولا يسبب تحيزاً — تخيّل لو كان كل من لم يُجيبوا من المتأخرين دراسياً… ستصبح العينة المتبقية متحيزة.`,
+                mean: `<i class="fa-solid fa-triangle-exclamation text-blue-600 ml-1"></i> <strong>التعويض بالمتوسط:</strong> لم يتغير المتوسط (${fmtNum(so.m, 2)})، لكن انظر إلى <strong>الانحراف المعياري</strong>: انخفض من ${fmtNum(so.sd, 2)} إلى ${fmtNum(s.sd, 2)}! لقد وضعنا 3 قيم «في المنتصف تماماً» فأصبحت البيانات تبدو <strong>أقل تشتتاً من الحقيقة</strong>. وهذا ما يقوله الكتاب: التعويض البسيط بالمتوسط <strong>قد يغيّر التوزيع ويقلل التباين</strong>، خصوصاً إذا كان الفقد كبيراً.`,
+                med: `<i class="fa-solid fa-arrows-to-dot text-sky-600 ml-1"></i> <strong>التعويض بالوسيط (${fmtNum(med, 1)}):</strong> طريقة تعويض بسيطة أخرى ذكرها الكتاب، وهي أقل تأثراً بالقيم الشاذة (مثل القيمة 8). لكنها أيضاً تقلل التشتت (${fmtNum(s.sd, 2)}) وتحرّك المتوسط قليلاً. الخلاصة: <strong>اختر طريقة التعويض بعد فهم سبب الفقد ونمطه، وافحص أثرها</strong>.`,
+                flag: '<i class="fa-solid fa-flag text-amber-600 ml-1"></i> <strong>وضع علامة:</strong> لم نخترع أرقاماً؛ بل أنشأنا مؤشر «لم يُجب». وهذا هو الأنسب عندما يكون <strong>للغياب نفسه معنى</strong> (مثلاً إذا كان من رفضوا الإجابة هم من يذاكرون قليلاً ويخشون الإفصاح). ويمكننا بعد ذلك مقارنة مجموعة «لم يُجب» ببقية الطلاب.'
+            };
+            document.getElementById('missExplain').innerHTML = ex[m];
+        }
+
+        // ----- محقق الشاذة والمكررة -----
+        const outOpts = ['خطأ إدخال/قياس ← صحّح القيمة أو احذفها', 'قيمة حقيقية نادرة ← احتفظ بها (قرر حسب سؤال التحليل)', 'تكرار غير مقصود لنفس الملاحظة ← احذف النسخة الزائدة', 'سجلات متشابهة لكنها أحداث حقيقية منفصلة ← احتفظ بها'];
+        const outCases = [
+            ['في جدول أعمار طلاب الصف الثاني الثانوي، طالب عمره مسجل «170» سنة.', 0, 'عمر مستحيل لطالب ثانوي = قيمة غير طبيعية ناتجة عن خطأ إدخال (غالباً 17). نصحّحها إذا عرفنا القيمة الصحيحة من المصدر، وإلا نحذفها أو نعتبرها مفقودة.'],
+            ['متجر سجّل مبيعات يوم «الجمعة البيضاء» 10 أضعاف المعتاد، والفواتير موجودة وسليمة.', 1, 'تحققنا من المصدر: القيمة حقيقية. وحذفها سيُخفي معلومة مهمة جداً. القيمة الشاذة ليست خطأً بالضرورة.'],
+            ['الطالب نفسه (الرقم نفسه، والإجابات نفسها، والدقيقة نفسها) ظهر مرتين لأنه ضغط «إرسال» مرتين.', 2, 'تكرار غير مقصود للملاحظة نفسها — إذا تركناه فسيُحسب مرتين.'],
+            ['عميل اشترى المنتج نفسه بالسعر نفسه مرتين في اليوم نفسه، بفاتورتين لهما رقمان مختلفان.', 3, 'متشابهتان ظاهرياً، لكن الفاتورتين تثبتان أنهما عمليتا شراء حقيقيتان منفصلتان. لا نحذف.'],
+            ['حساس حرارة في الفصل سجّل «300 درجة مئوية» لأنه كان معطلاً.', 0, 'خطأ قياس من جهاز معطل ← نصحّح أو نحذف القيمة.'],
+            ['طالب كتب أنه يقرأ 6 ساعات يومياً، وبالتحقق تبيّن أنه عضو في نادي القراءة ومنتظم فعلاً.', 1, 'بعيدة عن باقي القيم لكنها صحيحة. لا نحذفها لمجرد أنها بعيدة.'],
+            ['لُصق ملف الدرجات مرتين عن طريق الخطأ، فظهرت كل صفوف فصل 2/3 مكررة حرفياً.', 2, 'تكرار غير مقصود (السجلات نفسها تماماً بسبب خطأ في الدمج) ← نحذف النسخة الزائدة.'],
+            ['طالبان اسمهما «محمد أحمد» ولهما نفس العمر، لكن رقمي الطالب مختلفان.', 3, 'التشابه في الاسم والعمر لا يعني التكرار! رقم الطالب (المفتاح) مختلف = شخصان حقيقيان.']
+        ];
+        let outIdx = 0, outPick = null, outRight = 0, outDone = 0;
+        function renderOut() {
+            const c = outCases[outIdx];
+            document.getElementById('outScore').innerHTML = `<i class="fa-solid fa-star text-amber-500 ml-1"></i> ${outRight} / ${outDone} • موقف ${outIdx + 1} من ${outCases.length}`;
+            const opts = outOpts.map((o, i) => {
+                let cls = 'border-slate-200 bg-white text-beschool-navy hover:bg-slate-100';
+                if (outPick !== null) cls = i === c[1] ? 'border-emerald-500 bg-emerald-50 text-emerald-900' : (i === outPick ? 'border-rose-500 bg-rose-50 text-rose-900' : 'border-slate-200 bg-white text-slate-300');
+                return `<button onclick="pickOut(${i})" class="ex-btn p-2.5 rounded-xl border-2 text-xs font-black text-right ${cls}">${o}</button>`;
+            }).join('');
+            document.getElementById('outCard').innerHTML = `
+                <div class="p-3.5 rounded-xl bg-white border-2 border-orange-200 text-xs sm:text-sm font-bold text-beschool-navy leading-relaxed"><i class="fa-solid fa-clipboard-question text-beschool-orange ml-1"></i> ${c[0]}</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${opts}</div>
+                ${outPick !== null ? `<div class="p-3 rounded-xl text-xs font-bold ${outPick === c[1] ? 'bg-emerald-50 border border-emerald-200 text-emerald-900' : 'bg-rose-50 border border-rose-200 text-rose-900'}"><i class="fa-solid ${outPick === c[1] ? 'fa-circle-check' : 'fa-circle-xmark'} ml-1"></i>${outPick === c[1] ? 'إجابة صحيحة! ' : 'الإجابة: ' + outOpts[c[1]] + ' — '}${c[2]}</div>
+                <button onclick="nextOut()" class="px-4 py-2 rounded-xl bg-beschool-navy hover:bg-beschool-navyLight text-white text-xs font-black">${outIdx === outCases.length - 1 ? '<i class="fa-solid fa-rotate-right ml-1"></i> ابدأ من جديد' : 'الموقف التالي <i class="fa-solid fa-arrow-left mr-1"></i>'}</button>` : ''}`;
+        }
+        function pickOut(i) { if (outPick !== null) return; outPick = i; outDone++; if (i === outCases[outIdx][1]) outRight++; renderOut(); }
+        function nextOut() { outPick = null; if (outIdx === outCases.length - 1) { outIdx = 0; outRight = 0; outDone = 0; } else outIdx++; renderOut(); }
+
+        // ----- مختبر التوحيد -----
+        const FMT_ROWS = [
+            ['2026/4/1', 'ذكر', '"3"'],
+            ['01-04-2026', 'M', '"٤"'],
+            ['01 Apr 2026', 'أنثى', '"2"'],
+            ['2026/4/1', 'F', '"٥"'],
+            ['01-04-2026', 'ذكر', '"1"'],
+            ['2026/4/2', 'أنثى', '"٣"']
+        ];
+        const genderMap = { 'ذكر': 'ذكر', 'M': 'ذكر', 'أنثى': 'أنثى', 'F': 'أنثى' };
+        let fmtMode = 'before';
+        function toNum(s) { s = s.replace(/"/g, ''); return +s.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)); }
+        function setFmt(m) {
+            fmtMode = m;
+            const after = m === 'after';
+            document.getElementById('fmtBtns').innerHTML =
+                `<button onclick="setFmt('before')" class="${pill(!after, 'rose')}"><i class="fa-solid fa-file-circle-exclamation ml-1"></i> قبل التحويل</button>` +
+                `<button onclick="setFmt('after')" class="${pill(after, 'emerald')}"><i class="fa-solid fa-wand-magic-sparkles ml-1"></i> بعد التحويل والتوحيد</button>`;
+            const rows = FMT_ROWS.map(r => after ? [normDate(r[0]), genderMap[r[1]], toNum(r[2])] : r);
+            document.getElementById('fmtBody').innerHTML = rows.map(r => `<tr><td class="p-2 font-mono ${after ? 'text-sky-800' : ''}" dir="ltr">${r[0]}</td><td class="p-2 font-black ${after ? 'text-emerald-800' : ''}">${r[1]}</td><td class="p-2 font-mono font-black ${after ? 'text-purple-800' : 'text-slate-500'}">${r[2]}</td></tr>`).join('');
+            const dates = new Set(rows.map(r => r[0])).size, gens = new Set(rows.map(r => r[1])).size;
+            const sum = after ? rows.reduce((s, r) => s + r[2], 0) : null;
+            const box = (t, v, ok) => `<div class="p-2.5 rounded-xl bg-white border-2 ${ok ? 'border-emerald-300' : 'border-rose-300'}"><span class="block text-[10px] font-black text-beschool-muted">${t}</span><strong class="block text-base font-black ${ok ? 'text-emerald-700' : 'text-rose-700'}">${v}</strong></div>`;
+            document.getElementById('fmtStats').innerHTML =
+                box('عدد الأيام المختلفة التي يراها البرنامج', after ? `${dates} (الحقيقة: يومان)` : `${dates} أيام! (الحقيقة: يومان)`, after) +
+                box('عدد فئات «النوع»', after ? `${gens} فئتان ✓` : `${gens} فئات! (ذكر، M، أنثى، F)`, after) +
+                box('مجموع ساعات النشاط', after ? `${sum} ساعة ✓` : 'خطأ: القيم نصوص ✗', after);
+            document.getElementById('fmtExplain').innerHTML = after
+                ? '<i class="fa-solid fa-circle-check text-emerald-600 ml-1"></i> أجرينا <strong>3 تحويلات مختلفة</strong>: (1) <strong class="text-sky-800">توحيد صيغة التاريخ</strong> ← أصبحت جميعها YYYY-MM-DD. (2) <strong class="text-emerald-800">توحيد طريقة الكتابة (الترميز)</strong> ← أصبحت M/F ذكر/أنثى. (3) <strong class="text-purple-800">تحويل النوع من نص إلى رقم</strong> ← أصبحت «٤» الرقم 4. لاحظ أن التحويلين الأول والثاني <strong>صيغة/ترميز</strong>، والثالث <strong>نوع بيانات</strong> — ويقول الكتاب إنه يجب الفصل بينها.'
+                : '<i class="fa-solid fa-triangle-exclamation text-rose-600 ml-1"></i> يرى البرنامج «2026/4/1» و«01-04-2026» و«01 Apr 2026» على أنها <strong>3 أيام مختلفة</strong> مع أنها اليوم نفسه، ويرى «ذكر» و«M» <strong>فئتين مختلفتين</strong>، والساعات مخزنة <strong>كنصوص</strong> (بين علامات تنصيص وبعضها بأرقام عربية) فيفشل الجمع. اضغط «بعد التحويل».';
+        }
+
+        // ----- مختبر التحجيم -----
+        const SC = [['أحمد', 150, 5], ['بسنت', 152, 1], ['كريم', 170, 5], ['دينا', 165, 4], ['عمر', 185, 1]];
+        let scMode = 'raw';
+        function setSc(m) {
+            scMode = m;
+            const L = { raw: ['<i class="fa-solid fa-ruler ml-1"></i> القيم الأصلية', 'rose'], mm: ['<i class="fa-solid fa-arrows-left-right ml-1"></i> تحجيم Min–Max (0 إلى 1)', 'emerald'], z: ['<i class="fa-solid fa-bell ml-1"></i> التوحيد القياسي (z)', 'purple'] };
+            document.getElementById('scBtns').innerHTML = Object.keys(L).map(k => `<button onclick="setSc('${k}')" class="${pill(k === m, L[k][1])}">${L[k][0]}</button>`).join('');
+            const col = j => SC.map(r => r[j]);
+            const tf = j => {
+                const v = col(j), mn = Math.min(...v), mx = Math.max(...v), s = statsOf(v);
+                return v.map(x => m === 'mm' ? (x - mn) / (mx - mn) : m === 'z' ? (x - s.m) / s.sd : x);
+            };
+            const H = tf(1), S = tf(2);
+            const dist = SC.map((_, i) => Math.sqrt((H[i] - H[0]) ** 2 + (S[i] - S[0]) ** 2));
+            let best = 1; for (let i = 2; i < SC.length; i++) if (dist[i] < dist[best]) best = i;
+            const d = m === 'raw' ? 0 : 2;
+            const unitH = m === 'raw' ? ' سم' : '', unitS = m === 'raw' ? ' س' : '';
+            document.getElementById('scBody').innerHTML = SC.map((r, i) => `<tr class="${i === 0 ? 'bg-orange-50' : (i === best ? 'bg-emerald-50' : '')}"><td class="p-2 text-right font-black font-sans">${r[0]}${i === 0 ? ' <span class="text-[10px] text-beschool-orange">(المرجع)</span>' : ''}${i === best ? ' <span class="text-[10px] text-emerald-700">← الأقرب</span>' : ''}</td><td class="p-2">${fmtNum(H[i], d)}${unitH}</td><td class="p-2">${fmtNum(S[i], d)}${unitS}</td><td class="p-2 font-black ${i === best ? 'text-emerald-700' : ''}">${i === 0 ? '—' : fmtNum(dist[i], 2)}</td></tr>`).join('');
+            const rng = v => Math.max(...v) - Math.min(...v);
+            const rh = rng(H), rs = rng(S), mxr = Math.max(rh, rs);
+            const bar = (t, v, c) => `<div class="p-2.5 rounded-xl bg-white border border-slate-200 space-y-1"><div class="flex justify-between"><span>${t}</span><span class="font-mono">${fmtNum(v, 2)}</span></div><div class="h-2.5 rounded bg-slate-100 overflow-hidden"><div class="bar-fill h-2.5 ${c}" style="width:${v / mxr * 100}%"></div></div></div>`;
+            document.getElementById('scRange').innerHTML = bar('نطاق (مدى) عمود الطول', rh, 'bg-sky-500') + bar('نطاق (مدى) عمود ساعات المذاكرة', rs, 'bg-amber-500');
+            const ex = {
+                raw: `<i class="fa-solid fa-triangle-exclamation text-rose-600 ml-1"></i> بالقيم الأصلية، <strong>${SC[best][0]}</strong> هي «الأقرب» إلى أحمد لأن طولها قريب من طوله (فرق 2 سم)، مع أنها تذاكر <strong>ساعة واحدة</strong> وهو يذاكر <strong>5 ساعات</strong>! لماذا؟ لأن نطاق الطول (35) أكبر بكثير من نطاق المذاكرة (4)، فقد <strong>هيمن الطول لمجرد أن أرقامه أكبر</strong>. وهذا بالضبط هو الخطر في <strong>الخوارزميات الحساسة للمقياس</strong>.`,
+                mm: `<i class="fa-solid fa-circle-check text-emerald-600 ml-1"></i> بعد <strong>Min–Max</strong> أصبح كل عمود من <strong>0 إلى 1</strong> (أصغر قيمة = 0، أكبر قيمة = 1)، فأصبح للعمودين النطاق نفسه. والآن أصبح الأقرب إلى أحمد هو <strong>${SC[best][0]}</strong>، لأن الفرق في المذاكرة أصبح له وزن عادل. مثال حساب: طول كريم (170 − 150) ÷ (185 − 150) = 20 ÷ 35 ≈ 0.57.`,
+                z: `<i class="fa-solid fa-bell text-purple-600 ml-1"></i> بعد <strong>التوحيد القياسي</strong> كل عمود متوسطه <strong>0</strong> وانحرافه المعياري <strong>1</strong>، وأصبحت القيمة = <strong>عدد الانحرافات المعيارية التي تبعدها عن المتوسط</strong> (السالب = أقل من المتوسط). والأقرب إلى أحمد هنا أيضاً <strong>${SC[best][0]}</strong>. ملحوظة: التحجيم <strong>ليس مطلوباً في كل تحليل</strong> — نستخدمه عندما تكون الخوارزمية حساسة للمقياس.`
+            };
+            document.getElementById('scExplain').innerHTML = ex[m];
+        }
+
+        // ----- مختبر إعادة التشكيل -----
+        const LONG = [['1/5', 'أ', 100], ['1/5', 'ب', 80], ['1/5', 'جـ', 120], ['2/5', 'أ', 90], ['2/5', 'ب', 110], ['2/5', 'جـ', 90], ['3/5', 'أ', 115], ['3/5', 'ب', 85], ['3/5', 'جـ', 130]];
+        const STU = [[101, 'مريم'], [102, 'يوسف'], [103, 'سلمى']];
+        const GRD = [[102, 88], [101, 95], [103, 79]];
+        let rsMode = 'pivot';
+        function miniTable(head, rows, hl) {
+            return `<div class="overflow-x-auto"><table class="w-full text-center text-[11px] border border-slate-200 rounded-lg overflow-hidden bg-white"><thead class="bg-slate-100 text-beschool-navy font-black"><tr>${head.map(h => `<th class="p-1.5">${h}</th>`).join('')}</tr></thead><tbody class="divide-y divide-slate-100 font-mono">${rows.map(r => `<tr>${r.map((c, j) => `<td class="p-1.5 ${hl && hl.includes(j) ? 'font-black text-beschool-orange' : ''}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+        }
+        function setRs(m) {
+            rsMode = m;
+            const L = { pivot: ['<i class="fa-solid fa-table-cells ml-1"></i> التحويل المحوري (Pivot)', 'sky'], join: ['<i class="fa-solid fa-link ml-1"></i> الربط (Join)', 'emerald'], agg: ['<i class="fa-solid fa-sigma ml-1"></i> التجميع (Aggregation)', 'orange'] };
+            document.getElementById('rsBtns').innerHTML = Object.keys(L).map(k => `<button onclick="setRs('${k}')" class="${pill(k === m, L[k][1])}">${L[k][0]}</button>`).join('');
+            const prods = ['أ', 'ب', 'جـ'], days = ['1/5', '2/5', '3/5'];
+            let before, after, op, ex;
+            if (m === 'pivot') {
+                before = miniTable(['التاريخ', 'المنتج', 'المبيعات'], LONG);
+                after = miniTable(['التاريخ', 'المنتج أ', 'المنتج ب', 'المنتج جـ'], days.map(d => [d, ...prods.map(p => LONG.find(r => r[0] === d && r[1] === p)[2])]));
+                op = 'المحور';
+                ex = '<i class="fa-solid fa-table-cells text-sky-600 ml-1"></i> <strong>قبل:</strong> شكل طويل — <strong>يتكرر التاريخ</strong> مع كل منتج (9 صفوف). <strong>بعد:</strong> جدول متقاطع <strong>«التاريخ × المنتج»</strong> (3 صفوف)، وكل تقاطع صف × عمود فيه <strong>قيمة واحدة</strong>، فتصبح القراءة أسهل. الأرقام نفسها تماماً… الذي تغيّر هو <strong>البنية</strong>. (وهذا هو الشكل 5.2.2 في الكتاب)';
+            } else if (m === 'join') {
+                before = '<span class="text-[10px] font-black text-slate-500">جدول (1): سجل الطلاب</span>' + miniTable(['رقم الطالب', 'الاسم'], STU, [0]) + '<span class="text-[10px] font-black text-slate-500">جدول (2): ورقة الدرجات</span>' + miniTable(['رقم الطالب', 'الدرجة'], GRD, [0]);
+                after = miniTable(['رقم الطالب', 'الاسم', 'الدرجة'], STU.map(s => [s[0], s[1], GRD.find(g => g[0] === s[0])[1]]), [0]);
+                op = 'الربط عبر رقم الطالب';
+                ex = '<i class="fa-solid fa-link text-emerald-600 ml-1"></i> لدينا <strong>جدولان</strong>: أحدهما فيه الأسماء والآخر فيه الدرجات (وترتيبهما مختلف!). وقد دمجهما <strong>الربط</strong> في جدول واحد باستخدام <strong>المفتاح المشترك «رقم الطالب»</strong> (العمود البرتقالي)، فذهبت كل درجة إلى صاحبها الصحيح. وهذا هو مثال الكتاب تماماً.';
+            } else {
+                before = miniTable(['التاريخ', 'المنتج', 'المبيعات'], LONG);
+                after = miniTable(['المنتج', 'إجمالي المبيعات', 'متوسط اليوم'], prods.map(p => { const v = LONG.filter(r => r[1] === p).map(r => r[2]); const t = v.reduce((a, b) => a + b, 0); return [p, t, fmtNum(t / v.length, 1)]; }), [1]);
+                op = 'التجميع حسب المنتج';
+                ex = '<i class="fa-solid fa-sigma text-orange-600 ml-1"></i> لخّص <strong>التجميع</strong> كل <strong>مجموعة</strong> (كل منتج) في أرقام: <strong>المجموع</strong> و<strong>المتوسط</strong>. مثلاً المنتج أ: 100 + 90 + 115 = 305. وبالفكرة نفسها، إذا كانت لدينا مبيعات يومية لشهر كامل، نجمّعها <strong>حسب الشهر</strong> لنرى «اتجاهات المبيعات الشهرية».';
+            }
+            document.getElementById('rsBefore').innerHTML = before;
+            document.getElementById('rsAfter').innerHTML = after;
+            document.getElementById('rsOp').innerText = op;
+            document.getElementById('rsExplain').innerHTML = ex;
+        }
+
+        // ===================== البطاقات =====================
+        const flashcards = [
+            { term: "تنظيف البيانات", en: "Data Cleaning", def: "اكتشاف مشكلات البيانات المجمعة وتصحيحها أو التعامل معها بطريقة مناسبة: إصلاح القيم المفقودة والقيم الشاذة والتكرارات. ويُجرى بعد الجمع وقبل التحليل.", tag: "bg-blue-100 text-blue-800", back: "bg-blue-900" },
+            { term: "تحويل البيانات", en: "Data Transformation", def: "إعداد الصيغ أو البنية لتناسب السؤال وطريقة التحليل: إعادة تشكيل/ضبط مقياس البيانات لتناسب الغرض (تحويل النوع، التحجيم، إعادة التشكيل).", tag: "bg-purple-100 text-purple-800", back: "bg-purple-900" },
+            { term: "مدخلات خاطئة — مخرجات خاطئة", en: "Garbage In, Garbage Out", def: "قاعدة في علوم الحاسب: الحساب الدقيق على بيانات معيبة لا يزال يعطي إجابة معيبة؛ فجودة التحليل تعتمد على إعداد البيانات.", tag: "bg-orange-100 text-beschool-orange", back: "bg-beschool-orange" },
+            { term: "القيمة المفقودة", en: "Missing Value", def: "قيمة غائبة. قد تسبب مشكلات في بعض الحسابات أو تغير النتائج بحسب مقدارها وسببها ونمطها. الاستجابات: الحذف أو التعويض أو وضع علامة.", tag: "bg-sky-100 text-sky-800", back: "bg-sky-900" },
+            { term: "الحذف • التعويض • وضع علامة", en: "Deletion • Imputation • Flagging", def: "الحذف: إزالة سجل/متغير إذا كان الفقد قليلاً ولا يسبب تحيزاً. التعويض: تقدير قيمة بديلة (مثل الوسيط) بعد فهم سبب الفقد ونمطه. وضع علامة: مؤشر للفقد عندما يكون للغياب معنى (رفض الإجابة).", tag: "bg-blue-100 text-blue-800", back: "bg-blue-900" },
+            { term: "القيمة الشاذة", en: "Outlier", def: "قيمة بعيدة عن باقي القيم، ليست خطأ بالضرورة؛ قد تنتج عن خطأ إدخال أو قياس، وقد تكون قيمة حقيقية نادرة. تبدأ معالجتها بتحديد السبب.", tag: "bg-rose-100 text-rose-800", back: "bg-rose-900" },
+            { term: "القيمة غير الطبيعية", en: "Anomaly (Error)", def: "قيمة شاذة ناتجة عن خطأ (إدخال أو قياس) ← تُصحَّح أو تُحذف. أما القيمة الصحيحة البعيدة فلا تُحذف لمجرد بعدها.", tag: "bg-rose-100 text-rose-800", back: "bg-rose-900" },
+            { term: "السجلات المكررة", en: "Duplicates", def: "قد تغير الحسابات، لكن لا يُحذف سجل مكرر ظاهرياً إلا بعد التأكد أنه تكرار غير مقصود لنفس الملاحظة؛ فقد تمثل السجلات المتشابهة أحداثاً حقيقية منفصلة.", tag: "bg-amber-100 text-amber-800", back: "bg-amber-900" },
+            { term: "تحويل نوع البيانات", en: "Type Conversion & Format Unification", def: "يجب الفصل بين تغيير النوع (نص رقمي ← رقم: \"١٢٣\" ← 123) وتوحيد الصيغ أو الترميز (توحيد التاريخ، دمج ذكر/أنثى و M/F).", tag: "bg-purple-100 text-purple-800", back: "bg-purple-900" },
+            { term: "تحجيم Min–Max (التحويل الكمي)", en: "Min–Max Scaling", def: "تحويل البيانات إلى نطاق من 0 إلى 1 باستخدام حديها: (x − min) ÷ (max − min). يضع المتغيرات في نطاقات متقاربة عندما تكون الخوارزمية حساسة للمقياس.", tag: "bg-emerald-100 text-emerald-800", back: "bg-emerald-900" },
+            { term: "التوحيد القياسي", en: "Standardization (z-score)", def: "طرح المتوسط من كل قيمة ثم القسمة على الانحراف المعياري، فيصبح المتوسط 0 والانحراف المعياري 1. القيمة الجديدة = عدد الانحرافات المعيارية عن المتوسط.", tag: "bg-emerald-100 text-emerald-800", back: "bg-emerald-900" },
+            { term: "المحور • الربط • التجميع", en: "Pivot • Join • Aggregation", def: "المحور: صفوف طويلة ← جدول صفوف × أعمدة (التاريخ × المنتج). الربط: دمج جداول عبر عنصر مشترك (رقم الطالب). التجميع: التلخيص حسب المجموعة (الإجمالي الشهري).", tag: "bg-slate-200 text-slate-700", back: "bg-beschool-navy" }
+        ];
+        function escHtml(s) { return String(s).replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+        function renderFlashcards() {
+            document.getElementById('flashcardsGrid').innerHTML = flashcards.map((c, i) => `
+                <div class="flashcard perspective-1000 h-44 cursor-pointer" onclick="this.classList.toggle('flipped')">
+                    <div class="flashcard-inner relative w-full h-full transform-style-3d">
+                        <div class="backface-hidden absolute inset-0 bg-slate-50 rounded-2xl p-5 border border-beschool-border flex flex-col items-center justify-center text-center shadow-xs">
+                            <span class="text-[10px] font-black ${c.tag} px-2 py-0.5 rounded-full mb-2">المصطلح ${i + 1}</span>
+                            <h4 class="font-extrabold text-base text-beschool-navy">${c.term}<br><span class="text-xs font-mono text-beschool-muted">${c.en}</span></h4>
+                            <span class="text-[11px] text-beschool-muted mt-3"><i class="fa-solid fa-arrows-rotate ml-1"></i> انقر لرؤية التعريف</span>
+                        </div>
+                        <div class="backface-hidden rotate-y-180 absolute inset-0 ${c.back} text-white rounded-2xl p-5 flex flex-col items-center justify-center text-center">
+                            <p class="text-xs leading-relaxed ${c.back === 'bg-beschool-orange' ? 'text-white' : 'text-slate-200'}">${escHtml(c.def)}</p>
+                        </div>
+                    </div>
+                </div>`).join('');
+        }
+
+        // ===================== صالة التدريب =====================
+        // (1) صح وخطأ
+        const tfItems = [
+            ['تنظيف البيانات هو عمل يُجرى قبل جمع البيانات.', false, 'التنظيف ترتيب للبيانات المجمعة، ويُجرى بعد الجمع (المثال المحلول).'],
+            ['استجابات القيم المفقودة في الدرس هي الحذف والتعويض ووضع العلامة.', true, 'المثال المحلول: صحيح كاستجابات للقيم المفقودة.'],
+            ['جميع القيم الشاذة ناتجة عن أخطاء إدخال أو قياس، لذا يجب حذفها دائماً.', false, 'القيم الشاذة تشمل القيم غير الطبيعية الناتجة عن الأخطاء والقيم التي تعكس الواقع؛ لا تُحذف دائماً.'],
+            ['التوحيد القياسي يحوّل البيانات إلى صيغة متوسطها 0 وانحرافها المعياري 1.', true, 'تعريف الكتاب للتوحيد القياسي.'],
+            ['تحجيم Min–Max يحوّل البيانات إلى نطاق من 0 إلى 1.', true, 'باستخدام حدّي البيانات: أصغر قيمة 0 وأكبر قيمة 1.'],
+            ['التحجيم مطلوب قبل أي تحليل للبيانات.', false, 'يُستخدم عندما تكون الخوارزمية حساسة للمقياس؛ ليس مطلوباً لكل تحليل.'],
+            ['قد يغيّر التعويض البسيط بالمتوسط توزيع البيانات ويقلل التباين، خاصة إذا كان الفقد كبيراً.', true, 'نص الكتاب؛ لذلك يجب فحص أثر الطريقة في النتائج.'],
+            ['يُحذف أي سجلين متشابهين فوراً لأنهما مكرران.', false, 'لا يُحذف المكرر ظاهرياً إلا بعد التأكد أنه تكرار غير مقصود؛ فقد يمثلان حدثين حقيقيين منفصلين.'],
+            ['وضع علامة على القيمة المفقودة مناسب عندما يكون للغياب نفسه معنى، مثل رفض الإجابة.', true, 'من جدول استجابات القيم المفقودة.'],
+            ['تغيير نوع البيانات وتوحيد الصيغ عمليتان متطابقتان ولا داعي للفصل بينهما.', false, 'الكتاب: يجب الفصل بين تغيير النوع (نص ← رقم) وتوحيد الصيغ أو الترميز (التاريخ، القيم الفئوية).'],
+            ['إذا خُزّنت الأرقام كنصوص فقد تفشل بعض الحسابات.', true, 'أو تتعامل الأداة معها بوصفها نصوصاً؛ لذلك تُفحص الأنواع قبل التحليل.'],
+            ['إذا اختلفت صيغ كتابة القيم فقد يعامل البرنامج القيم المتشابهة على أنها مختلفة.', true, 'مثل «ذكر» و«M» تُعدّان فئتين مختلفتين.'],
+            ['التحويل المحوري (Pivot) يدمج جدولين عبر عنصر مشترك.', false, 'هذا هو الربط؛ المحور يحوّل البيانات بين شكل طويل وعريض.'],
+            ['حساب الإجمالي الشهري من المبيعات اليومية مثال على التجميع.', true, 'التجميع: حساب المجاميع والمتوسطات لكل مجموعة وتلخيصها.'],
+            ['ربط سجل الطالب وورقة الدرجات عبر «رقم الطالب» مثال على الربط.', true, 'مثال الكتاب للربط.'],
+            ['الحساب الدقيق على بيانات معيبة يعطي نتيجة صحيحة.', false, 'مدخلات خاطئة — مخرجات خاطئة: الحساب الدقيق على بيانات معيبة يعطي إجابة معيبة.'],
+            ['معالجة القيم الشاذة تبدأ بتحديد سببها.', true, 'نص الكتاب: تبدأ معالجة القيم الشاذة بتحديد السبب.'],
+            ['إذا كانت القيمة الشاذة صحيحة فيجب حذفها لأنها بعيدة عن الباقي.', false, 'لا تحذفها لمجرد بعدها؛ قرر وفق سؤال التحليل وبسبب تحليلي واضح.'],
+            ['يختار المحلل العملية (محور، ربط، تجميع) بحسب غرض التحليل.', true, 'وضّح غرض التحليل أولاً ثم خطط لإعادة التشكيل.'],
+            ['في الخوارزميات الحساسة للمقياس قد يكون للمتغير ذي النطاق الأكبر تأثير أكبر لمجرد مقياسه.', true, 'نص الكتاب؛ ولهذا نستخدم التحجيم.']
+        ];
+        let tfAns = new Array(tfItems.length).fill(null);
+        function resetTF() { tfAns = new Array(tfItems.length).fill(null); renderTF(); }
+        function pickTF(i, v) { if (tfAns[i] !== null) return; tfAns[i] = v; renderTF(); }
+        function renderTF() {
+            document.getElementById('tfList').innerHTML = tfItems.map((it, i) => {
+                const a = tfAns[i], done = a !== null, ok = a === it[1];
+                const b = (v, txt) => {
+                    let cls = 'border-slate-200 bg-white text-slate-600 hover:bg-slate-100';
+                    if (done && v === it[1]) cls = 'border-emerald-500 bg-emerald-600 text-white';
+                    else if (done && v === a) cls = 'border-rose-500 bg-rose-600 text-white';
+                    else if (done) cls = 'border-slate-200 bg-white text-slate-300';
+                    return `<button onclick="pickTF(${i},${v})" class="tf-btn w-10 h-9 rounded-lg border-2 font-black text-sm ${cls}">${txt}</button>`;
+                };
+                return `<div class="p-3 rounded-xl border-2 ${done ? (ok ? 'border-emerald-300 bg-emerald-50/40' : 'border-rose-300 bg-rose-50/40') : 'border-slate-200 bg-slate-50'}">
+                    <div class="flex items-start gap-3"><div class="flex gap-1.5 shrink-0">${b(true, '✓')}${b(false, '✗')}</div><p class="flex-1 font-bold text-beschool-navy leading-relaxed pt-1.5">${i + 1}. ${it[0]}</p></div>
+                    ${done ? `<p class="mt-2 text-[11px] sm:text-xs font-bold ${ok ? 'text-emerald-800' : 'text-rose-800'}"><i class="fa-solid ${ok ? 'fa-circle-check' : 'fa-circle-xmark'} ml-1"></i>${ok ? 'إجابة صحيحة! ' : 'العبارة ' + (it[1] ? 'صحيحة' : 'خاطئة') + ' — '}${it[2]}</p>` : ''}
+                </div>`;
+            }).join('');
+            const n = tfAns.filter(x => x !== null).length, c = tfAns.filter((x, i) => x === tfItems[i][1]).length;
+            document.getElementById('tfScore').innerHTML = `<i class="fa-solid fa-star text-amber-500 ml-1"></i> ${c} / ${n} من ${tfItems.length}`;
+        }
+
+        // (2) التوصيل
+        const matchItems = [
+            ['تنظيف البيانات', 'إصلاح القيم المفقودة والقيم الشاذة والتكرارات'],
+            ['التعويض', 'تقدير قيمة بديلة للخانة المفقودة مثل الوسيط'],
+            ['وضع علامة', 'مؤشر يوضح أن القيمة كانت مفقودة عندما يكون للغياب معنى'],
+            ['القيمة غير الطبيعية', 'قيمة شاذة ناتجة عن خطأ إدخال أو قياس'],
+            ['تحجيم Min–Max', 'تحويل البيانات إلى نطاق من 0 إلى 1'],
+            ['التوحيد القياسي', 'تحويل البيانات إلى متوسط 0 وانحراف معياري 1'],
+            ['المحور (Pivot)', 'تحويل صفوف طويلة إلى جدول صفوف × أعمدة'],
+            ['الربط (Join)', 'دمج جداول متعددة عبر عنصر مشترك']
+        ];
+        let matchOrder = [];
+        function renderMatch() {
+            matchOrder = shuffleIdx(matchItems.map((_, i) => i));
+            const letters = ['أ', 'ب', 'ج', 'د', 'هـ', 'و', 'ز', 'ح'];
+            const opts = '<option value="">— اختر —</option>' + matchOrder.map((mi, k) => `<option value="${mi}">${letters[k]}) ${matchItems[mi][1]}</option>`).join('');
+            document.getElementById('matchList').innerHTML = matchItems.map((it, i) => `
+                <div id="mRow${i}" class="p-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center gap-2">
+                    <strong class="sm:w-48 shrink-0 text-beschool-navy font-black">${i + 1}. ${it[0]}</strong>
+                    <select id="mSel${i}" class="flex-1 p-2 rounded-lg border-2 border-slate-200 bg-white text-xs font-bold text-slate-700 focus:border-beschool-orange focus:outline-none">${opts}</select>
+                    <span id="mMark${i}" class="w-5 text-center"></span>
+                    <span id="mFix${i}" class="text-[11px] font-bold text-emerald-800 sm:w-full block hidden"></span>
+                </div>`).join('');
+            document.getElementById('matchResult').innerHTML = '';
+        }
+        function checkMatch() {
+            let c = 0;
+            matchItems.forEach((it, i) => {
+                const v = document.getElementById('mSel' + i).value, ok = v !== '' && +v === i;
+                if (ok) c++;
+                document.getElementById('mRow' + i).className = 'p-2.5 rounded-xl border-2 flex flex-col sm:flex-row sm:items-center gap-2 ' + (ok ? 'border-emerald-300 bg-emerald-50' : 'border-rose-300 bg-rose-50');
+                document.getElementById('mMark' + i).innerHTML = ok ? '<i class="fa-solid fa-circle-check text-emerald-600"></i>' : `<i class="fa-solid fa-circle-xmark text-rose-600" title="${it[1]}"></i>`;
+                const fx = document.getElementById('mFix' + i);
+                fx.innerText = ok ? '' : 'الإجابة الصحيحة: ' + it[1];
+                fx.classList.toggle('hidden', ok);
+            });
+            document.getElementById('matchResult').innerHTML = `<span class="${c === matchItems.length ? 'text-emerald-700' : 'text-beschool-orange'}">نتيجتك: ${c} / ${matchItems.length}${c === matchItems.length ? ' — ممتاز!' : ''}</span>`;
+        }
+
+        // (3) الإكمال
+        const fillBank = ['تنظيف البيانات', 'تحويل البيانات', 'القيمة المفقودة', 'القيمة الشاذة', 'التعويض', 'وضع علامة', 'الحذف', 'التحويل الكمي', 'التوحيد القياسي', 'المحور', 'الربط', 'التجميع'];
+        const fillItems = [
+            ['اكتشاف مشكلات البيانات وتصحيحها أو التعامل معها بطريقة مناسبة يسمى ____.', 'تنظيف البيانات'],
+            ['إعداد الصيغ أو البنية لتناسب السؤال وطريقة التحليل يسمى ____.', 'تحويل البيانات'],
+            ['قيمة بعيدة عن باقي القيم وليست خطأ بالضرورة تسمى ____.', 'القيمة الشاذة'],
+            ['ملء خانة مفقودة بقيمة بديلة مثل الوسيط يسمى ____.', 'التعويض'],
+            ['عندما يرفض شخص الإجابة ويكون لغيابه معنى، فالأنسب ____.', 'وضع علامة'],
+            ['عندما يكون الفقد قليلاً ولا يسبب تحيزاً، قد يناسب ____.', 'الحذف'],
+            ['تحويل القيم إلى نطاق من 0 إلى 1 يسمى ____ (Min–Max).', 'التحويل الكمي'],
+            ['تحويل البيانات إلى متوسط 0 وانحراف معياري 1 يسمى ____.', 'التوحيد القياسي'],
+            ['إعادة تشكيل بيانات المبيعات إلى جدول «التاريخ × المنتج» تسمى ____.', 'المحور'],
+            ['حساب الإجمالي الشهري من المبيعات اليومية يسمى ____.', 'التجميع']
+        ];
+        const fillAns = new Array(fillItems.length).fill(null);
+        function pickFill(i, v) { if (!v) return; fillAns[i] = v; renderFill(); }
+        function renderFill() {
+            document.getElementById('fillList').innerHTML = fillItems.map((it, i) => {
+                const a = fillAns[i], done = a !== null, ok = a === it[1];
+                const sel = done
+                    ? `<span class="inline-block px-2 py-0.5 rounded-lg font-black ${ok ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white line-through'}">${a}</span>${ok ? '' : ` <span class="inline-block px-2 py-0.5 rounded-lg font-black bg-emerald-100 text-emerald-900">${it[1]}</span>`}`
+                    : `<select onchange="pickFill(${i}, this.value)" class="p-1 rounded-lg border-2 border-orange-300 bg-orange-50 text-xs font-black text-beschool-navy"><option value="">….. اختر …..</option>${fillBank.map(w => `<option>${w}</option>`).join('')}</select>`;
+                const parts = it[0].split('____');
+                return `<div class="p-3 rounded-xl border-2 ${done ? (ok ? 'border-emerald-300 bg-emerald-50/40' : 'border-rose-300 bg-rose-50/40') : 'border-slate-200 bg-slate-50'} font-bold text-beschool-navy leading-loose">${i + 1}. ${parts[0]}${sel}${parts[1]}</div>`;
+            }).join('');
+            const n = fillAns.filter(x => x !== null).length, c = fillAns.filter((x, i) => x === fillItems[i][1]).length;
+            document.getElementById('fillScore').innerHTML = `<i class="fa-solid fa-star text-amber-500 ml-1"></i> ${c} / ${n} من ${fillItems.length}`;
+        }
+
+        // (4) مقالي وفكر كمهندس
+        const essays = [
+            ['اشرح المقصود بقاعدة «مدخلات خاطئة — مخرجات خاطئة» ولماذا يهم تحضير البيانات بقدر أهمية التحليل نفسه.', 'تعني أن الحساب الدقيق على بيانات معيبة يعطي إجابة معيبة؛ فالأداة تلخص ما يُعطى لها بدقة ولا تكتشف أن «9999 ساعة» خطأ أو أن صفاً مكرراً يُحسب مرتين. لذلك جودة التحليل محدودة بجودة البيانات، والتحضير (تنظيف + تحويل) هو ما يجعل النتيجة قابلة للثقة.'],
+            ['قارن بين استجابات القيم المفقودة الثلاث (الحذف، التعويض، وضع علامة) مع ذكر متى تُستخدم كل منها.', 'الحذف: إزالة سجل أو متغير إذا كان الفقد قليلاً ولا يسبب تحيزاً أو خسارة مهمة. التعويض: تقدير قيمة بديلة (مثل الوسيط) يُختار بعد فهم سبب الفقد ونمطه وطريقة التحليل مع فحص أثره. وضع علامة: مؤشر للفقد أو فئة مناسبة عندما يكون للغياب نفسه معنى مثل رفض الإجابة.'],
+            ['لماذا قد يؤدي «ملء» البيانات المفقودة بالمتوسط أحياناً إلى تضليل أكبر من تركها فارغة؟', 'لأن التعويض بالمتوسط يضع قيماً «في المنتصف» فيغيّر التوزيع ويقلل التباين، فتبدو البيانات أكثر تجانساً من الحقيقة. وإذا كان الفقد كبيراً أو غير عشوائي (مثلاً من يرفضون الإجابة يختلفون عن غيرهم) فإننا نخترع بيانات تخفي هذا الاختلاف، بينما تركها مع علامة يحفظ الحقيقة.'],
+            ['اشرح كيف تتعامل مع قيمة شاذة في مجموعة بيانات، مع مثالين.', 'نبدأ بتحديد السبب والتحقق من المصدر وتعريف المتغير. إن كانت ناتجة عن خطأ إدخال أو قياس (عمر طالب 170 سنة) نصححها أو نحذفها. وإن كانت صحيحة (مبيعات يوم عرض ضخم موثقة بالفواتير) لا نحذفها لمجرد بعدها، بل نقرر وفق سؤال التحليل وبسبب واضح.'],
+            ['متى يُحذف السجل المكرر؟ ولماذا لا يُحذف كل سجلين متشابهين؟', 'يُحذف فقط بعد التأكد أنه تكرار غير مقصود لنفس الملاحظة أو الحدث (مثل ضغط «إرسال» مرتين). أما السجلات المتشابهة فقد تمثل أحداثاً حقيقية منفصلة (عميل اشترى المنتج نفسه مرتين بفاتورتين)، وحذفها يقلل الأعداد ويشوه النتائج.'],
+            ['فرّق بين تغيير نوع البيانات وتوحيد الصيغ أو الترميز مع مثال لكل منهما، واذكر خطر إهمال كل منهما.', 'تغيير النوع: تحويل نص رقمي إلى رقم ("١٢٣" ← 123)؛ إهماله يجعل الحسابات تفشل أو تتعامل مع الأرقام كنصوص. توحيد الصيغة/الترميز: توحيد التاريخ (2026/4/1 و01-04-2026 ← 2026-04-01) أو القيم الفئوية (M/F ← ذكر/أنثى)؛ إهماله يجعل البرنامج يعامل القيم المتشابهة كقيم مختلفة.'],
+            ['الطول بالسنتيمتر والوزن بالكيلوغرام — لماذا قد تهيمن الأرقام الأكبر على التحليل؟ وكيف نعالج ذلك؟', 'في الخوارزميات الحساسة للمقياس (مثل التي تحسب المسافات) يكون للمتغير ذي النطاق الأكبر تأثير أكبر لمجرد مقياسه لا لأهميته. نعالج ذلك بالتحجيم: Min–Max (نطاق 0 إلى 1) أو التوحيد القياسي (متوسط 0 وانحراف 1) — ولا يلزم ذلك لكل تحليل.'],
+            ['قارن بين تحجيم Min–Max والتوحيد القياسي من حيث الطريقة والناتج والغرض.', 'Min–Max: (x − min) ÷ (max − min) ← قيم من 0 إلى 1، الغرض وضع المتغيرات في نطاقات متقاربة. التوحيد القياسي: (x − المتوسط) ÷ الانحراف المعياري ← متوسط 0 وانحراف 1، الغرض التعبير عن بعد القيمة عن المتوسط بوحدات من الانحراف المعياري (مع اعتماد التفسير على شكل التوزيع).'],
+            ['اشرح عمليات إعادة التشكيل الثلاث مع مثال لكل منها، ووضح كيف تختار بينها.', 'المحور: تحويل بين الشكل الطويل والعريض (التاريخ والمنتج والمبيعات ← جدول التاريخ × المنتج). الربط: دمج جداول عبر مفتاح مشترك (سجل الطالب + الدرجات عبر رقم الطالب). التجميع: تلخيص كل مجموعة بالمجموع أو المتوسط (الإجمالي الشهري). نختار بحسب غرض التحليل الذي نوضحه أولاً.'],
+            ['فكّر كمهندس: جمع صفك استبياناً عن وقت الشاشة: خلايا فارغة، إدخال «9999» ساعة، تواريخ بثلاث صيغ، وصفان متطابقان. ضع خطة تحضير كاملة.', '1) الفحص: الفارغة = قيمة مفقودة (تحرك المتوسط/تقلل الحجم)، 9999 = قيمة شاذة (تضخم المتوسط بشدة)، التواريخ = مشكلة صيغة (يُقسم اليوم الواحد لعدة أيام)، الصفان = تكرار محتمل (يُحسب مرتين). 2) الإصلاح: أنظر لمقدار الفقد وسببه ونمطه لا النسبة وحدها، وأتحقق من 9999 (خطأ أو وحدة مختلفة أو رمز) قبل تصحيحها أو حذفها، وأحذف التكرار بعد التأكد. 3) التحويل: توحيد صيغة التاريخ للتجميع، ولا يلزم تحجيم وقت الشاشة إلا إذا كانت الخوارزمية حساسة للمقياس. الاختيار: ☑ تنظيفه وتحويله أولاً.'],
+            ['فكّر كمهندس: عمود في استبيان 70% من إجاباته فارغة. هل تعوّض أم تضع علامة أم تحذف العمود؟ وما الشرط الذي قد يغيّر اختيارك؟', 'التعويض بالمتوسط هنا خطِر لأنه سيخترع 70% من القيم ويقلل التباين. الأنسب غالباً وضع علامة (إن كان للغياب معنى) أو حذف العمود إن لم يكن ضرورياً للسؤال. الشرط الذي قد يغير الاختيار: سبب الفقد ونمطه — مثلاً إن كان الفارغ يعني «لا ينطبق» أو «رفض الإجابة» فالعلامة/الفئة أفضل، وإن كان العمود أساسياً للسؤال فقد نعيد جمع البيانات.'],
+            ['طبّق ما تعلمته: جدول مبيعات يسرد مبيعات كل يوم للمنتجات A وB وC في صفوف منفصلة، والمدير يريد صفاً لكل يوم مع عمود لكل منتج، ثم الإجمالي الشهري لكل منتج. سمِّ العمليتين.', 'صف لكل يوم وعمود لكل منتج = التحويل المحوري (Pivot) من الشكل الطويل إلى العريض. الإجمالي الشهري لكل منتج = التجميع (جمع المبيعات اليومية حسب الشهر والمنتج).']
+        ];
+        function renderEssays() {
+            document.getElementById('essayAccordion').innerHTML = essays.map((e, i) => `
+                <div class="rounded-xl border border-slate-200 overflow-hidden">
+                    <div class="p-3.5 bg-slate-50 space-y-2">
+                        <p class="font-bold text-beschool-navy leading-relaxed">${i + 1}. ${e[0]}</p>
+                        <button onclick="toggleEssay(${i})" class="px-3 py-1.5 rounded-lg bg-white border border-emerald-300 text-emerald-800 text-[11px] font-black hover:bg-emerald-50"><i id="essayIcon_${i}" class="fa-solid fa-eye ml-1"></i> <span id="essayLbl_${i}">اكشف نموذج الإجابة</span></button>
+                    </div>
+                    <div id="essayBody_${i}" class="hidden p-3.5 bg-emerald-50 border-t border-emerald-200 text-emerald-900 font-bold leading-relaxed">${e[1]}</div>
+                </div>`).join('');
+        }
+        function toggleEssay(i) {
+            const b = document.getElementById('essayBody_' + i);
+            b.classList.toggle('hidden');
+            const open = !b.classList.contains('hidden');
+            document.getElementById('essayLbl_' + i).innerText = open ? 'إخفاء الإجابة' : 'اكشف نموذج الإجابة';
+            document.getElementById('essayIcon_' + i).className = 'fa-solid ' + (open ? 'fa-eye-slash' : 'fa-eye') + ' ml-1';
+        }
+
+        // ===================== الملخص: نسخ واستماع =====================
+        function copySummaryTextL52() {
+            const summaryString = `
+ملخص الدرس 5-2: تنظيف البيانات وتحويلها
+منصة be;school مدرسة البرمجة
+1. المراحل: الجمع ← التنظيف ← التحويل ← التحليل. التنظيف = اكتشاف مشكلات البيانات (المفقودة، الشاذة، المكررة) وإصلاحها، ويُجرى بعد الجمع. التحويل = إعداد الصيغ أو البنية لتناسب السؤال. «مدخلات خاطئة — مخرجات خاطئة».
+2. القيم المفقودة: الحذف (فقد قليل لا يسبب تحيزاً)، التعويض (قيمة بديلة مثل الوسيط بعد فهم سبب الفقد ونمطه وفحص أثره)، وضع علامة (عندما يكون للغياب معنى مثل رفض الإجابة). التعويض بالمتوسط قد يغير التوزيع ويقلل التباين.
+3. القيم الشاذة: بعيدة عن الباقي وليست خطأ بالضرورة. ابدأ بتحديد السبب: خطأ إدخال/قياس ← صحح أو احذف؛ قيمة صحيحة ← لا تحذفها لمجرد بعدها.
+4. المكررة: احذف التكرار غير المقصود فقط بعد التحقق؛ السجلات المتشابهة قد تكون أحداثاً حقيقية منفصلة.
+5. تحويل النوع: افصل بين تغيير النوع ("١٢٣" ← 123) وتوحيد الصيغ والترميز (التواريخ، M/F ← ذكر/أنثى).
+6. التحجيم (للخوارزميات الحساسة للمقياس فقط): Min–Max ← نطاق 0 إلى 1. التوحيد القياسي ← متوسط 0 وانحراف معياري 1.
+7. إعادة التشكيل: المحور (التاريخ × المنتج)، الربط (عبر رقم الطالب)، التجميع (الإجمالي الشهري) — بحسب غرض التحليل.
+8. الخلاصة: التحضير يحدد الجودة، وكل إصلاح حكم يحدده الغرض.
+            `.trim();
+            const temp = document.createElement('textarea');
+            temp.value = summaryString;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            const label = document.getElementById('copyBtnLabel52');
+            label.innerText = "تم النسخ بنجاح!";
+            setTimeout(() => { label.innerText = "نسخ الملخص"; }, 2000);
+        }
+        let isTTSActive52 = false;
+        let preferredVoiceL52 = null;
+        function detectEgyptianVoiceL52() {
+            if (!('speechSynthesis' in window)) return;
+            const voices = window.speechSynthesis.getVoices();
+            preferredVoiceL52 = voices.find(v => v.lang === 'ar-EG' || v.lang.includes('ar_EG') || v.name.includes('Egypt') || v.name.includes('Egyptian'))
+                || voices.find(v => v.lang.startsWith('ar')) || null;
+        }
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = detectEgyptianVoiceL52;
+            detectEgyptianVoiceL52();
+        }
+        function resetTTSUI52() {
+            isTTSActive52 = false;
+            document.getElementById('ttsIcon52').className = "fa-solid fa-volume-high";
+            document.getElementById('ttsLabel52').innerText = "استمع إلى الملخص صوتياً";
+        }
+        function readSummaryAloudL52() {
+            if (!('speechSynthesis' in window)) return;
+            if (isTTSActive52) { window.speechSynthesis.cancel(); resetTTSUI52(); return; }
+            window.speechSynthesis.cancel();
+            const speechContent = "ملخص الدرس الثاني من الفصل الخامس: تنظيف البيانات وتحويلها، من منصة بي سكول مدرسة البرمجة. " +
+                "أولاً: تمر البيانات بأربع مراحل: الجمع، ثم التنظيف، ثم التحويل، ثم التحليل. والقاعدة هي: مدخلات خاطئة، مخرجات خاطئة. أي أن الحساب الدقيق على بيانات معيبة يعطي نتيجة معيبة. " +
+                "ثانياً: للقيم المفقودة ثلاثة حلول: الحذف إذا كان الفقد قليلاً، والتعويض بقيمة مثل الوسيط بعد فهم سبب الفقد، ووضع علامة إذا كان للغياب نفسه معنى، مثل رفض شخص للإجابة. وانتبه إلى أن التعويض بالمتوسط يقلل التباين. " +
+                "ثالثاً: القيمة الشاذة ليست خطأً بالضرورة. حدد السبب أولاً: إذا كانت خطأ إدخال فصححها أو احذفها، وإذا كانت حقيقية فاحتفظ بها. ولا تحذف السجل المكرر إلا بعد التأكد من أنه تكرار غير مقصود. " +
+                "رابعاً: افصل بين تحويل النوع، مثل تحويل النص إلى رقم، وتوحيد الصيغ، مثل التواريخ وذكر وإم. " +
+                "خامساً: التحجيم مخصص للخوارزميات الحساسة للمقياس فقط: تحجيم مين ماكس يحوّل القيم إلى نطاق من صفر إلى واحد، والتوحيد القياسي يجعل المتوسط صفراً والانحراف المعياري واحداً. " +
+                "سادساً: إعادة التشكيل: المحور يعيد ترتيب الجدول، والربط يدمج جدولين عبر عمود مشترك، والتجميع يلخص كل مجموعة. " +
+                "والخلاصة: التحضير هو الذي يحدد جودة التحليل.";
+            const utter = new SpeechSynthesisUtterance(speechContent);
+            utter.lang = 'ar-EG'; utter.rate = 1.18; utter.pitch = 1.05;
+            if (!preferredVoiceL52) detectEgyptianVoiceL52();
+            if (preferredVoiceL52) utter.voice = preferredVoiceL52;
+            utter.onend = resetTTSUI52; utter.onerror = resetTTSUI52;
+            window.speechSynthesis.speak(utter);
+            isTTSActive52 = true;
+            document.getElementById('ttsIcon52').className = "fa-solid fa-pause text-beschool-orange";
+            document.getElementById('ttsLabel52').innerText = "إيقاف الاستماع";
+        }
+
+        // بنك الـ 50 سؤالاً المشتقة من كتاب الوزارة (الدرس 5-2) — مع تفسير لكل اختيار
+        const quizRaw = [
+            ["مفهوم أساسي", "اكتشاف مشكلات البيانات المجمعة وتصحيحها أو التعامل معها بطريقة مناسبة يسمى:", ["تحويل البيانات", "جمع البيانات", "تنظيف البيانات", "تصوير البيانات"], 2,
+                ["التحويل يعد الصيغ أو البنية لتناسب السؤال.", "الجمع مرحلة سابقة للتنظيف.", "تعريف الكتاب لتنظيف البيانات.", "التصوير من مرحلة التحليل."]],
+            ["مفهوم أساسي", "إعداد صيغ البيانات أو بنيتها لتناسب السؤال وطريقة التحليل يسمى:", ["تنظيف البيانات", "تحويل البيانات", "أخذ العينات", "حذف البيانات"], 1,
+                ["التنظيف يكتشف المشكلات ويصلحها.", "تعريف الكتاب لتحويل البيانات.", "من الدرس السابق: اختيار عينة.", "الحذف إحدى استجابات القيم المفقودة فقط."]],
+            ["مفهوم أساسي", "الترتيب الصحيح للمراحل في الشكل 5.2.1 «من البيانات الخام إلى التحليل» هو:", ["الجمع ← التنظيف ← التحويل ← التحليل", "الجمع ← التحويل ← التنظيف ← التحليل", "التنظيف ← الجمع ← التحويل ← التحليل", "التحليل ← التنظيف ← التحويل ← الجمع"], 0,
+                ["ترتيب الشكل 5.2.1.", "الشكل يضع التنظيف قبل التحويل.", "لا ننظف قبل أن نجمع.", "التحليل آخر مرحلة."]],
+            ["فهم وتطبيق", "قاعدة «مدخلات خاطئة — مخرجات خاطئة» تعني أن:", ["الحساب الدقيق يصلح البيانات المعيبة", "الحساب الدقيق على بيانات معيبة لا يزال يعطي إجابة معيبة", "الأخطاء تظهر فقط في البرامج الضعيفة", "البيانات الخام جاهزة دائماً للتحليل"], 1,
+                ["الحساب لا يصلح خطأ في المدخلات.", "نص الكتاب.", "حتى أدق برنامج يعطي نتيجة معيبة لبيانات معيبة.", "الكتاب: البيانات الخام نادراً ما تكون جاهزة."]],
+            ["مفهوم أساسي", "أي مما يلي ليس من استجابات القيم المفقودة المذكورة في الدرس؟", ["التحجيم", "التعويض", "وضع علامة", "الحذف"], 0,
+                ["التحجيم يغير مقياس المتغيرات ولا يعالج الفقد.", "من الاستجابات الثلاث.", "من الاستجابات الثلاث.", "من الاستجابات الثلاث."]],
+            ["فهم وتطبيق", "متى قد يناسب حذف السجلات التي بها قيم مفقودة؟", ["عندما يكون للغياب نفسه معنى", "عندما يكون معظم العمود مفقوداً دائماً", "عندما يكون الفقد قليلاً ولا يسبب تحيزاً أو خسارة مهمة", "في كل الحالات بلا استثناء"], 2,
+                ["هنا يناسب وضع علامة.", "كثرة الفقد قد تجعل الحذف يسبب خسارة أو تحيزاً كبيراً.", "نص الكتاب لشرط الحذف.", "لا توجد طريقة واحدة لكل الحالات."]],
+            ["فهم وتطبيق", "شخص رفض الإجابة عن سؤال الدخل، ونريد الاستفادة من حقيقة رفضه. الاستجابة الأنسب:", ["الحذف", "وضع علامة", "التعويض بالمتوسط", "التوحيد القياسي"], 1,
+                ["سنفقد معلومة الرفض نفسها.", "الكتاب: عندما يكون للغياب نفسه معنى (رفض الإجابة).", "يخترع رقماً ويخفي أنه رفض.", "ليس استجابة للفقد."]],
+            ["مفهوم أساسي", "تقدير قيمة بديلة للخانة المفقودة بطريقة مناسبة (مثل الوسيط) يسمى:", ["الحذف", "التعويض", "الربط", "المحور"], 1,
+                ["الحذف يزيل السجل.", "تعريف الكتاب للتعويض.", "الربط دمج جداول.", "المحور إعادة تشكيل."]],
+            ["فهم وتطبيق", "ما الأثر المحتمل للتعويض البسيط بالمتوسط خاصة عندما يكون الفقد كبيراً؟", ["يزيد التباين", "يغير توزيع البيانات ويقلل التباين", "لا يؤثر إطلاقاً في البيانات", "يحوّل القيم إلى نطاق 0–1"], 1,
+                ["العكس: القيم الموضوعة في المنتصف تقلل التشتت.", "نص الكتاب.", "الكتاب يحذر من أثره.", "هذا تحجيم Min–Max."]],
+            ["فهم وتطبيق", "يعتمد اختيار طريقة التعامل مع القيم المفقودة على:", ["مقدار الفقد وسببه ونمطه وغرض التحليل", "حجم ملف البيانات فقط", "نوع البرنامج المستخدم فقط", "عدد الأعمدة في الجدول"], 0,
+                ["نص الكتاب.", "ليس العامل المحدد.", "ليس المحدد الأساسي.", "غير مرتبط."]],
+            ["فخ امتحان", "اختر الخيار الذي لا يُعد استجابة مناسبة للقيم المفقودة:", ["حذف الصفوف عندما يكون الفقد قليلاً وتأثيره صغيراً", "ملء القيم بالمتوسط عندما يكون الفقد موزعاً عشوائياً", "التعويض بالمتوسط في عناصر معظم بياناتها مفقود", "ترك علامة عندما يكون للغياب معنى"], 2,
+                ["مناسب.", "مناسب نسبياً.", "تدرّب 2(1): يخترع معظم البيانات ويشوه التوزيع.", "مناسب."]],
+            ["مفهوم أساسي", "القيمة البعيدة عن معظم القيم الأخرى تسمى:", ["قيمة مفقودة", "قيمة شاذة", "قيمة مكررة", "قيمة قياسية"], 1,
+                ["المفقودة غائبة.", "تعريف الكتاب.", "المكررة تكرار لسجل.", "ليس مصطلح الدرس."]],
+            ["مفهوم أساسي", "القيمة الشاذة الناتجة عن خطأ تسمى:", ["القيمة الموحدة", "القيمة المفقودة", "القيمة الحقيقية النادرة", "القيمة غير الطبيعية"], 3,
+                ["ليس مصطلح الدرس.", "المفقودة غائبة.", "هذه ليست خطأ.", "مصطلحات أساسية: قيمة شاذة ناتجة عن خطأ."]],
+            ["فخ امتحان", "أي العبارات التالية عن القيم الشاذة صحيحة؟", ["كل القيم الشاذة أخطاء يجب حذفها", "القيم الشاذة لا تؤثر في التحليل", "القيم الشاذة ليست أخطاء بالضرورة؛ فقد تكون قيماً حقيقية نادرة", "تُعالج دائماً باستبدالها بالمتوسط"], 2,
+                ["خطأ شائع؛ بعضها حقيقي.", "قد تؤثر بقوة (مثل 9999).", "نص الكتاب.", "لا توجد معالجة واحدة دائمة."]],
+            ["فهم وتطبيق", "الخطوة الأولى في معالجة القيم الشاذة هي:", ["حذفها فوراً", "تجاهلها", "استبدالها بالوسيط", "تحديد السبب والتحقق من مصدر القيمة وتعريف المتغير"], 3,
+                ["لا نحذف قبل التحقق.", "قد تشوه النتائج.", "قرار لاحق إن لزم.", "الكتاب: تبدأ المعالجة بتحديد السبب."]],
+            ["فهم وتطبيق", "إذا كان سبب القيمة الشاذة خطأ في الإدخال أو القياس فإننا:", ["نحتفظ بها كما هي", "نحولها إلى نص", "نضاعف وزنها", "نصحح القيمة أو نحذفها"], 3,
+                ["الخطأ يشوه التحليل.", "بلا معنى.", "بلا معنى.", "نص الكتاب."]],
+            ["فهم وتطبيق", "قيمة شاذة تبين أنها صحيحة وتعكس الواقع. التصرف السليم:", ["حذفها لأنها بعيدة عن الباقي", "استبدالها بالمتوسط", "عدم حذفها لمجرد بعدها، والقرار وفق سؤال التحليل وبسبب واضح", "تكرارها لزيادة وزنها"], 2,
+                ["الكتاب ينهى عن ذلك.", "يخفي معلومة حقيقية.", "نص الكتاب.", "بلا مبرر."]],
+            ["سؤال تطبيقي", "عمر طالب في الصف الثاني الثانوي مسجل «170» سنة. هذه القيمة على الأرجح:", ["قيمة غير طبيعية ناتجة عن خطأ إدخال", "قيمة حقيقية نادرة نحتفظ بها", "قيمة مفقودة", "سجل مكرر"], 0,
+                ["خطأ إدخال (غالباً 17) يُصحح أو يُحذف.", "عمر مستحيل لطالب ثانوي.", "القيمة موجودة لا غائبة.", "ليست تكراراً."]],
+            ["سؤال تطبيقي", "يوم مبيعات ضخم في متجر بعشرة أضعاف المعتاد، والفواتير تؤكده. الأنسب:", ["الاحتفاظ به لأنه قيمة حقيقية", "حذفه لأنه شاذ", "استبداله بمتوسط الأيام", "اعتباره مفقوداً"], 0,
+                ["تحققنا من المصدر فهو حقيقي (توقف وفكر).", "الشاذ ليس خطأ بالضرورة.", "يخفي حدثاً حقيقياً.", "القيمة موجودة وصحيحة."]],
+            ["مفهوم أساسي", "متى يُحذف سجل يبدو مكرراً؟", ["فور ظهوره", "لا يُحذف أبداً", "إذا تشابه الاسم فقط", "بعد التأكد أنه تكرار غير مقصود لنفس الملاحظة أو الحدث"], 3,
+                ["قد يكون حدثاً منفصلاً.", "التكرار الحقيقي يُحذف لأنه يغير الحسابات.", "تشابه الاسم لا يعني تكراراً.", "نص الكتاب: احذف السجلات المكررة فعلياً فقط."]],
+            ["سؤال تطبيقي", "عميل اشترى نفس المنتج مرتين في يوم واحد بفاتورتين مختلفتين. هذان السجلان:", ["تكرار غير مقصود يُحذف أحدهما", "حدثان حقيقيان منفصلان لا يُحذفان", "قيمتان شاذتان", "قيمتان مفقودتان"], 1,
+                ["الفاتورتان المختلفتان تثبتان عمليتين.", "الكتاب: السجلات المتشابهة قد تمثل أحداثاً حقيقية منفصلة.", "ليست بعيدة عن الباقي.", "القيم موجودة."]],
+            ["سؤال تطبيقي", "طالب ضغط «إرسال» مرتين فظهر رده نفسه مرتين في نفس الدقيقة. التصرف:", ["الاحتفاظ بالاثنين", "تعويضهما بالمتوسط", "حذف النسخة الزائدة لأنه تكرار غير مقصود", "تحجيمهما"], 2,
+                ["سيُحسب رده مرتين.", "لا علاقة بالفقد.", "تكرار غير مقصود لنفس الملاحظة.", "لا علاقة بالمقياس."]],
+            ["فخ امتحان", "اختر الوصف الأدق للتعامل مع القيم الشاذة:", ["جميعها أخطاء فاحذفها فور اكتشافها", "يمكن دائماً حلها باستبدالها بالمتوسط", "لا تؤثر في التحليل فلا حاجة لمعالجة", "حدد السبب أولاً؛ صحح أو احذف إن كانت خطأ إدخال، واحتفظ بها من حيث المبدأ إن كانت تعكس الواقع"], 3,
+                ["ليست كلها أخطاء.", "لا معالجة واحدة دائماً.", "قد تؤثر بشدة.", "تدرّب 2(3) — الإجابة (ب)."]],
+            ["مفهوم أساسي", "تحويل الأرقام المخزنة كنصوص (مثل \"١٢٣\") إلى قيم رقمية يُعد:", ["توحيد صيغة التاريخ", "تجميعاً", "تحجيم Min–Max", "تحويلاً من نص إلى رقم (تغيير النوع)"], 3,
+                ["التاريخ صيغة لا نوع.", "التجميع تلخيص.", "التحجيم يغير المقياس.", "مثال الكتاب: \"١٢٣\" ← 123."]],
+            ["مفهوم أساسي", "تحويل \"2026/4/1\" و\"01-04-2026\" و\"01 Apr 2026\" إلى صيغة واحدة يسمى:", ["التحويل المحوري", "توحيد صيغة التاريخ", "التوحيد القياسي", "التعويض"], 1,
+                ["المحور يغير بنية الجدول.", "مثال الكتاب.", "ينتبه الطالب: التوحيد القياسي إحصائي (متوسط 0) لا علاقة له بالتواريخ.", "التعويض للقيم المفقودة."]],
+            ["فهم وتطبيق", "دمج «ذكر/أنثى» و«M/F» في صيغة واحدة «ذكر/أنثى» يسمى:", ["الحذف", "التحويل الكمي", "الربط", "توحيد طريقة الكتابة (الترميز)"], 3,
+                ["لا نحذف شيئاً.", "تحجيم رقمي.", "دمج جداول.", "مثال الكتاب."]],
+            ["فخ امتحان", "ماذا يقول الكتاب عن تغيير نوع البيانات وتوحيد الصيغ أو الترميز؟", ["هما الشيء نفسه", "يجب الفصل بينهما، وقد تحتاج البيانات أحدهما أو أكثر", "لا تحتاج البيانات إليهما أبداً", "يُستخدمان بدلاً من التنظيف"], 1,
+                ["الكتاب يفصل بينهما.", "نص الكتاب.", "تحتاج إليهما كثيراً.", "هما جزء من التحويل."]],
+            ["فهم وتطبيق", "ماذا قد يحدث إذا اختلفت صيغ أو ترميزات القيم المتشابهة؟", ["تُحذف تلقائياً", "يدمجها البرنامج تلقائياً دائماً", "تتحول إلى أرقام", "يعاملها البرنامج على أنها قيم مختلفة"], 3,
+                ["بلا علاقة.", "لا يحدث تلقائياً دائماً.", "بلا علاقة.", "نص الكتاب (مثل «ذكر» و«M» فئتان)."]],
+            ["فهم وتطبيق", "إذا خُزّنت الأرقام كنصوص فإن:", ["بعض الحسابات قد تفشل أو تتعامل معها الأداة كنصوص", "الحسابات تصبح أدق", "البيانات تُحجّم تلقائياً", "لا تتأثر النتائج"], 0,
+                ["نص الكتاب.", "العكس.", "بلا علاقة.", "قد تتأثر بشدة."]],
+            ["مفهوم أساسي", "التحجيم يُستخدم أساساً عندما:", ["نريد دمج جدولين", "توجد قيم مفقودة", "تكون الخوارزمية حساسة للمقياس", "تكون التواريخ بصيغ مختلفة"], 2,
+                ["هذا الربط.", "للفقد استجاباته الخاصة.", "نص الكتاب.", "هذا توحيد صيغة."]],
+            ["مفهوم أساسي", "تحويل البيانات إلى نطاق من 0 إلى 1 باستخدام حديها يسمى:", ["تحجيم Min–Max (التحويل الكمي)", "التوحيد القياسي", "التجميع", "المحور"], 0,
+                ["تعريف الكتاب.", "التوحيد القياسي: متوسط 0 وانحراف 1.", "تلخيص مجموعات.", "إعادة تشكيل جدول."]],
+            ["مفهوم أساسي", "تحويل البيانات إلى صيغة متوسطها 0 وانحرافها المعياري 1 يسمى:", ["تحجيم Min–Max", "توحيد صيغة التاريخ", "التوحيد القياسي", "التعويض"], 2,
+                ["Min–Max ينتج 0 إلى 1.", "شيء مختلف تماماً.", "تعريف الكتاب.", "للفقد."]],
+            ["حساب", "عمود قيمه الدنيا 150 والعليا 185. ما قيمة 170 بعد تحجيم Min–Max (تقريباً)؟", ["0.43", "0.92", "0.57", "20"], 2,
+                ["هذا (185−170)/35 بالعكس.", "قسمة 170 على 185 ليست Min–Max.", "(170−150)/(185−150) = 20/35 ≈ 0.57.", "هذا البسط فقط."]],
+            ["حساب", "في تحجيم Min–Max، تصبح أصغر قيمة في العمود:", ["1", "0", "−1", "المتوسط"], 1,
+                ["أكبر قيمة تصبح 1.", "(min − min)/(max − min) = 0.", "ليس في Min–Max.", "ليس في Min–Max."]],
+            ["حساب", "متوسط درجات 70 وانحرافها المعياري 10. ما قيمة z للدرجة 85 بعد التوحيد القياسي؟", ["−1.5", "15", "0.85", "1.5"], 3,
+                ["الإشارة خاطئة: 85 أعلى من المتوسط.", "هذا الفرق قبل القسمة.", "ليست الطريقة.", "(85 − 70) ÷ 10 = 1.5 انحراف معياري فوق المتوسط."]],
+            ["فهم وتطبيق", "ماذا تمثل القيمة الجديدة بعد التوحيد القياسي؟", ["عدد الانحرافات المعيارية التي تبعدها القيمة عن المتوسط", "ترتيب القيمة في الجدول", "نسبة مئوية من أكبر قيمة", "عدد مرات تكرار القيمة"], 0,
+                ["نص الكتاب.", "ليس كذلك.", "أقرب لفكرة Min–Max.", "بلا علاقة."]],
+            ["فخ امتحان", "اختر الوصف الأدق للتحويل الكمي والتوحيد القياسي:", ["التحويل الكمي يحوّل البيانات إلى متوسط 0 وانحراف 1", "التوحيد القياسي يحوّل البيانات إلى نطاق 0 إلى 1", "يُستخدم التحويل الكمي لمواءمة البيانات ذات الوحدات المختلفة في صورة قابلة للمقارنة", "يُستخدم التوحيد القياسي لتكبير مقياس المتغيرات"], 2,
+                ["هذا وصف التوحيد القياسي.", "هذا وصف Min–Max.", "تمارين 3(2) — الإجابة (جـ).", "ليس غرضه التكبير."]],
+            ["فهم وتطبيق", "الطول بالسنتيمتر والوزن بالكيلوغرام في خوارزمية حساسة للمقياس. لماذا قد تهيمن الأرقام الأكبر؟", ["لأنها أهم دائماً", "لأن المتغير ذا النطاق الأكبر قد يكون له تأثير أكبر لمجرد مقياسه", "لأن الوزن قيمة مفقودة", "لأن الطول نص"], 1,
+                ["الحجم لا يعني الأهمية.", "نص الكتاب.", "بلا علاقة.", "بلا علاقة."]],
+            ["فخ امتحان", "هل التحجيم مطلوب لكل تحليل؟", ["لا؛ يُستخدم عندما تكون الخوارزمية حساسة للمقياس", "نعم دائماً", "نعم إذا وُجدت قيم مفقودة", "لا يُستخدم أبداً"], 0,
+                ["نص الكتاب.", "الكتاب: ليس مطلوباً لكل تحليل.", "الفقد له استجاباته.", "يُستخدم عند الحاجة."]],
+            ["مفهوم أساسي", "تغيير بنية الجدول أو دمج الجداول أو تلخيصها بما يناسب السؤال يسمى:", ["أخذ العينات", "تنظيف القيم المفقودة", "التوحيد القياسي", "إعادة تشكيل البيانات"], 3,
+                ["من الدرس السابق.", "جزء من التنظيف.", "تحجيم.", "تعريف الكتاب."]],
+            ["مفهوم أساسي", "تحويل البيانات بين شكل طويل وعريض وفق صفوف وأعمدة محددة يسمى:", ["التحويل المحوري (Pivot)", "التجميع", "الربط", "التعويض"], 0,
+                ["تعريف الكتاب.", "التجميع يلخص.", "الربط يدمج جداول.", "للفقد."]],
+            ["مفهوم أساسي", "دمج بيانات من جداول متعددة باستخدام مفتاح أو شرط مطابق يسمى:", ["الربط", "المحور", "التجميع", "الحذف"], 0,
+                ["تعريف الكتاب.", "المحور يعيد تشكيل جدول واحد.", "التجميع يلخص.", "بلا علاقة."]],
+            ["مفهوم أساسي", "حساب المجاميع والمتوسطات لكل مجموعة وتلخيصها يسمى:", ["التجميع", "الربط", "المحور", "التحجيم"], 0,
+                ["تعريف الكتاب.", "دمج جداول.", "إعادة تشكيل.", "تغيير مقياس."]],
+            ["سؤال تطبيقي", "ربط سجل الطالب وورقة الدرجات عبر «رقم الطالب» في جدول واحد مثال على:", ["المحور", "التجميع", "الربط", "التوحيد القياسي"], 2,
+                ["لا.", "لا تلخيص هنا.", "مثال الكتاب للربط؛ رقم الطالب هو العنصر المشترك.", "لا."]],
+            ["سؤال تطبيقي", "إعادة تشكيل مبيعات المنتجات اليومية في جدول «التاريخ × المنتج» مثال على:", ["الربط", "المحور", "التجميع", "التعويض"], 1,
+                ["لا يوجد جدولان.", "مثال الكتاب والشكل 5.2.2.", "لا تلخيص.", "لا."]],
+            ["سؤال تطبيقي", "لرؤية «اتجاهات المبيعات الشهرية» من بيانات مبيعات يومية نحتاج إلى:", ["الربط", "حذف الأيام", "التجميع حسب الشهر", "التوحيد القياسي"], 2,
+                ["لا يوجد جدول آخر.", "يضيع البيانات.", "نص الكتاب.", "لا يلخص حسب الشهر."]],
+            ["فهم وتطبيق", "في الشكل 5.2.2، ما مشكلة «التنسيق الطولي» التي يحلها المحور؟", ["القيم المفقودة", "وجود قيم شاذة", "يتكرر التاريخ ذاته مراراً فتصعب القراءة", "اختلاف الوحدات"], 2,
+                ["لا توجد قيم مفقودة.", "لا.", "الشكل: يتكرر التاريخ ذاته مراراً؛ وبعد المحور يحمل كل تقاطع قيمة واحدة.", "لا."]],
+            ["فهم وتطبيق", "كيف نختار عملية إعادة التشكيل المناسبة (محور، ربط، تجميع)؟", ["عشوائياً", "حسب حجم الملف", "نطبق الثلاث دائماً", "نوضح غرض التحليل أولاً ثم نخطط لإعادة التشكيل"], 3,
+                ["لا.", "ليس المعيار.", "ليس ضرورياً.", "نص الكتاب."]],
+            ["سؤال تطبيقي", "أي مما يلي يمثل تحويل نوع البيانات (توحيد صيغة)؟", ["توحيد \"2026/4/1\" و\"01 Apr 2026\" إلى \"01-04-2026\"", "ملء القيم المفقودة بالمتوسط", "مواءمة الطول والوزن إلى نطاق 0–1", "تجميع المبيعات اليومية في إجماليات شهرية"], 0,
+                ["تمارين 3(1) — الإجابة (ب).", "تعويض.", "تحويل كمي.", "تجميع."]],
+            ["ختام الدرس 5-2", "ما الفكرة الرئيسة للدرس؟", ["التحليل الدقيق يغني عن تحضير البيانات", "التحضير يحدد الجودة؛ وكل إصلاح حكم يحدده الغرض — مدخلات خاطئة، مخرجات خاطئة", "احذف كل قيمة شاذة وكل تكرار فوراً", "التحجيم مطلوب قبل أي تحليل"], 1,
+                ["عكس الدرس.", "نص الفكرة الرئيسة والخلاصة.", "القرار بعد التحقق من السبب.", "ليس لكل تحليل."]]
+        ];
+        const quizBank = quizRaw.map(([type, q, choices, correctIndex, why]) => ({ type, q, choices, correctIndex, hint: why[correctIndex] }));
+        const QUIZ_WHY = quizRaw.map(r => r[4]);
+        // ===== Instant answer feedback (replaces per-question hints) =====
+        quizBank.forEach((it, i) => { it.why = (typeof QUIZ_WHY !== 'undefined' && QUIZ_WHY[i]) ? QUIZ_WHY[i] : []; });
+        const FB_TXT = { letters: ['أ','ب','ج','د'], align: 'text-right', iconGap: 'ml-1', tagCorrect: 'الإجابة الصحيحة', tagYours: 'إجابتك',
+            correct: 'إجابة صحيحة! أحسنت.', wrong: 'إجابة خاطئة، والإجابة الصحيحة موضّحة باللون الأخضر.',
+            whyRight: (l) => `لماذا (${l}) هي الإجابة الصحيحة؟`, whyWrong: (l) => `لماذا إجابتك (${l}) خاطئة؟`,
+            scoreSoFar: (c, n) => `نتيجتك حتى الآن: ${c} / ${n}`, locked: 'تم تثبيت الإجابة' };
+        function fbEsc(s) { return String(s); }
+        function quizScoreSoFar() {
+            let answered = 0, correct = 0;
+            quizBank.forEach((it, i) => { if (selectedOptions[i] !== null) { answered++; if (selectedOptions[i] === it.correctIndex) correct++; } });
+            return { answered, correct };
+        }
+        function buildChoicesHtml(qData, qIdx) {
+            const picked = selectedOptions[qIdx];
+            const locked = picked !== null;
+            let html = '';
+            qData.choices.forEach((cText, i) => {
+                const isCorrect = i === qData.correctIndex;
+                const isPicked = picked === i;
+                let box = 'border-beschool-border hover:bg-slate-50 font-medium cursor-pointer';
+                let circle = 'bg-white text-beschool-slate border-slate-300';
+                let mark = FB_TXT.letters[i];
+                let tag = '';
+                if (locked) {
+                    if (isCorrect) {
+                        box = 'border-emerald-500 bg-emerald-50 font-black ring-1 ring-emerald-500 cursor-default';
+                        circle = 'bg-emerald-600 text-white border-emerald-600';
+                        mark = '<i class="fa-solid fa-check"></i>';
+                        tag = `<span class="shrink-0 text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-600 text-white">${FB_TXT.tagCorrect}</span>`;
+                    } else if (isPicked) {
+                        box = 'border-rose-500 bg-rose-50 font-black ring-1 ring-rose-500 cursor-default';
+                        circle = 'bg-rose-600 text-white border-rose-600';
+                        mark = '<i class="fa-solid fa-xmark"></i>';
+                        tag = `<span class="shrink-0 text-[10px] font-black px-2 py-0.5 rounded-full bg-rose-600 text-white">${FB_TXT.tagYours}</span>`;
+                    } else {
+                        box = 'border-beschool-border bg-white opacity-60 font-medium cursor-default';
+                    }
+                }
+                html += `
+                    <div ${locked ? '' : `onclick="pickQuizAnswer(${i})"`} class="p-3 sm:p-3.5 rounded-xl border ${box} transition flex items-center gap-3 ${FB_TXT.align}">
+                        <div class="w-6 h-6 rounded-full border flex items-center justify-center text-xs font-bold ${circle} shrink-0">${mark}</div>
+                        <span class="flex-1 text-xs sm:text-sm text-beschool-navy leading-relaxed">${cText}</span>
+                        ${tag}
+                    </div>`;
+            });
+            return html;
+        }
+        function whyRight(qData) { return (qData.why && qData.why[qData.correctIndex]) || qData.hint; }
+        function whyWrong(qData, i) { return (qData.why && qData.why[i]) || ''; }
+        function buildFeedbackHtml(qData, qIdx) {
+            const picked = selectedOptions[qIdx];
+            if (picked === null) return '';
+            const ok = picked === qData.correctIndex;
+            const s = quizScoreSoFar();
+            const L = FB_TXT.letters;
+            const wrongWhy = ok ? '' : whyWrong(qData, picked);
+            return `
+                <div id="quizFeedback" class="fb-pop p-3.5 sm:p-4 rounded-xl border-2 ${ok ? 'border-emerald-300 bg-emerald-50/70' : 'border-rose-300 bg-rose-50/70'} space-y-2.5 ${FB_TXT.align}">
+                    <div class="flex items-center gap-2 font-black text-sm sm:text-base ${ok ? 'text-emerald-800' : 'text-rose-800'}">
+                        <i class="fa-solid ${ok ? 'fa-circle-check text-emerald-600' : 'fa-circle-xmark text-rose-600'} text-lg"></i>
+                        <span>${ok ? FB_TXT.correct : FB_TXT.wrong}</span>
+                    </div>
+                    <div class="p-2.5 rounded-lg bg-white border border-emerald-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        <strong class="block text-emerald-800 mb-0.5"><i class="fa-solid fa-check ${FB_TXT.iconGap}"></i>${FB_TXT.whyRight(L[qData.correctIndex])}</strong>
+                        ${whyRight(qData)}
+                    </div>
+                    ${!ok ? `<div class="p-2.5 rounded-lg bg-white border border-rose-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        <strong class="block text-rose-800 mb-0.5"><i class="fa-solid fa-xmark ${FB_TXT.iconGap}"></i>${FB_TXT.whyWrong(L[picked])}</strong>
+                        ${wrongWhy}
+                    </div>` : ''}
+                    <div class="flex items-center justify-between gap-2 text-[11px] font-bold text-slate-500 pt-0.5">
+                        <span><i class="fa-solid fa-star text-amber-500 ${FB_TXT.iconGap}"></i>${FB_TXT.scoreSoFar(s.correct, s.answered)}</span>
+                        <span><i class="fa-solid fa-lock ${FB_TXT.iconGap}"></i>${FB_TXT.locked}</span>
+                    </div>
+                </div>`;
+        }
+        function pickQuizAnswer(choiceIdx) {
+            if (selectedOptions[curQIdx] !== null) return;
+            selectedOptions[curQIdx] = choiceIdx;
+            renderQuestion();
+            const fb = document.getElementById('quizFeedback');
+            if (fb) {
+                const r = fb.getBoundingClientRect();
+                if (r.bottom > window.innerHeight) fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+        function navStateClass(idx) {
+            const a = selectedOptions[idx];
+            if (a === null) return null;
+            return a === quizBank[idx].correctIndex
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-300 font-black'
+                : 'bg-rose-50 text-rose-700 border-rose-300 font-black';
+        }
+        function reviewExplainHtml(qItem, idx) {
+            const a = selectedOptions[idx];
+            let h = `<span class="block">${whyRight(qItem)}</span>`;
+            if (a !== null && a !== qItem.correctIndex && whyWrong(qItem, a)) {
+                h += `<span class="block mt-1.5 text-rose-700"><strong>${FB_TXT.whyWrong(FB_TXT.letters[a])}</strong> ${whyWrong(qItem, a)}</span>`;
+            }
+            return h;
+        }
+        document.head.insertAdjacentHTML('beforeend', '<style>@keyframes fbPop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}.fb-pop{animation:fbPop .25s ease-out}</style>');
+        // ===== end instant feedback =====
+
+        let curQIdx = 0;
+        let selectedOptions = new Array(quizBank.length).fill(null);
+
+        function renderQuickNav() {
+            const container = document.getElementById('quickNavGrid');
+            if (!container) return;
+
+            let gridHtml = '';
+            let answeredCount = 0;
+
+            quizBank.forEach((_, idx) => {
+                const isCurrent = curQIdx === idx;
+                const isAnswered = selectedOptions[idx] !== null;
+                if (isAnswered) answeredCount++;
+
+                let stateClass = 'bg-white text-beschool-slate border-slate-200 hover:border-beschool-orange';
+                if (isAnswered) {
+                    stateClass = navStateClass(idx);
+                }
+                if (isCurrent) {
+                    stateClass = 'bg-beschool-orange text-white border-beschool-orange ring-2 ring-orange-200 font-black';
+                }
+
+                gridHtml += `
+                    <button onclick="jumpToQuestion(${idx})" class="h-7 rounded-lg border text-[11px] flex items-center justify-center transition ${stateClass}">
+                        ${idx + 1}
+                    </button>
+                `;
+            });
+
+            container.innerHTML = gridHtml;
+            const badge = document.getElementById('quizAnsweredBadge');
+            if (badge) {
+                badge.innerText = `تمت الإجابة: ${answeredCount} / ${quizBank.length}`;
+            }
+        }
+
+        function jumpToQuestion(targetIndex) {
+            curQIdx = targetIndex;
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const qData = quizBank[curQIdx];
+            document.getElementById('activeQIndex').innerText = curQIdx + 1;
+            document.getElementById('totalQCount').innerText = quizBank.length;
+
+            renderQuickNav();
+
+            let typeBadgeColor = 'bg-orange-100 text-beschool-orange border-orange-200';
+            if (qData.type.includes('بما تفسر')) typeBadgeColor = 'bg-blue-100 text-blue-700 border-blue-200';
+            if (qData.type.includes('فكر كمهندس')) typeBadgeColor = 'bg-purple-100 text-purple-700 border-purple-200';
+            if (qData.type.includes('أسئلة التقييمات')) typeBadgeColor = 'bg-emerald-100 text-emerald-700 border-emerald-200';
+            if (qData.type.includes('الكتاب المدرسي')) typeBadgeColor = 'bg-amber-100 text-amber-800 border-amber-200';
+
+            const choicesHtml = buildChoicesHtml(qData, curQIdx);
+
+            document.getElementById('quizContainer').innerHTML = `
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-black px-2.5 py-0.5 rounded-md border ${typeBadgeColor}">
+                            <i class="fa-solid fa-tag ml-1"></i> نوع السؤال: ${qData.type}
+                        </span>
+                    </div>
+
+                    <h4 class="text-sm sm:text-base font-black text-beschool-navy leading-relaxed pt-1 text-right">
+                        ${curQIdx + 1}. ${qData.q}
+                    </h4>
+                    
+                    <div class="space-y-2 pt-1">${choicesHtml}</div>
+                    ${buildFeedbackHtml(qData, curQIdx)}
+                    
+                    <div id="quizAlert" class="hidden p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold text-right">
+                        <i class="fa-solid fa-circle-exclamation ml-1"></i> يُرجى اختيار إجابة للمتابعة!
+                    </div>
+                </div>
+            `;
+
+            const prevBtn = document.getElementById('btnPrevQ');
+            if (curQIdx > 0) prevBtn.classList.remove('hidden');
+            else prevBtn.classList.add('hidden');
+
+            const nextBtn = document.getElementById('btnNextQ');
+            if (curQIdx === quizBank.length - 1) {
+                nextBtn.innerHTML = `<span>إنهاء وحساب النتيجة</span> <i class="fa-solid fa-check-double mr-1"></i>`;
+            } else {
+                nextBtn.innerHTML = `<span>السؤال التالي</span> <i class="fa-solid fa-arrow-left mr-1"></i>`;
+            }
+        }
+
+        /* hints removed: instant feedback now shown after each answer */
+
+        function nextQuestion() {
+            if (selectedOptions[curQIdx] === null) {
+                const alrt = document.getElementById('quizAlert');
+                if (alrt) alrt.classList.remove('hidden');
+                return;
+            }
+            if (curQIdx < quizBank.length - 1) {
+                curQIdx++;
+                renderQuestion();
+            } else {
+                finalizeQuiz();
+            }
+        }
+
+        function prevQuestion() {
+            if (curQIdx > 0) {
+                curQIdx--;
+                renderQuestion();
+            }
+        }
+
+        function finalizeQuiz() {
+            let score = 0;
+            quizBank.forEach((item, idx) => {
+                if (selectedOptions[idx] === item.correctIndex) {
+                    score++;
+                }
+            });
+
+            document.getElementById('quizContainer').classList.add('hidden');
+            document.getElementById('btnPrevQ').classList.add('hidden');
+            document.getElementById('btnNextQ').classList.add('hidden');
+
+            const scoreBox = document.getElementById('quizScoreboard');
+            scoreBox.classList.remove('hidden');
+
+            const percent = Math.round((score / quizBank.length) * 100);
+            document.getElementById('quizScoreText').innerHTML = `
+                حصلت على <span class="text-beschool-orange text-lg font-black">${score} من أصل ${quizBank.length}</span> بنسبة <span class="text-emerald-600 text-lg font-black">${percent}%</span>.
+            `;
+
+            const statsElem = document.getElementById('quizStatsDetails');
+            if (statsElem) {
+                statsElem.innerText = `الإجابات الصحيحة: ${score} | غير الصحيحة أو المتروكة: ${quizBank.length - score}`;
+            }
+
+            applyTargetedFeedback(percent);
+            renderDetailedReview();
+
+            window.scrollTo({ top: 300, behavior: 'smooth' });
+        }
+
+        function applyTargetedFeedback(percent) {
+            const card = document.getElementById('motivationCard');
+            const iconContainer = document.getElementById('scoreIconContainer');
+            if (!card) return;
+
+            const name = currentStudentName || "عزيزي الطالب";
+
+            if (percent >= 95) {
+                iconContainer.className = "w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto shadow-sm";
+                iconContainer.innerHTML = '<i class="fa-solid fa-trophy"></i>';
+                card.className = "max-w-xl mx-auto p-4 sm:p-5 rounded-2xl bg-emerald-50 border-2 border-emerald-400 text-right space-y-2 shadow-xs";
+                card.innerHTML = `
+                    <div class="flex items-center gap-2 text-emerald-800 font-black text-sm sm:text-base">
+                        <i class="fa-solid fa-circle-check text-emerald-600 text-lg"></i>
+                        <span>التقدير: ممتاز (فوق 95%)</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-emerald-950 leading-relaxed font-bold">
+                        أحسنت يا ${name}، مجهود ممتاز وتركيز واضح في حل الأسئلة غير المباشرة وفهم عميق لتنظيف البيانات (المفقودة والشاذة والمكررة) وتحويلها (النوع والتحجيم وإعادة التشكيل). حافظ على هذا المستوى الرائع دائماً.
+                    </p>
+                `;
+            } else if (percent >= 90) {
+                iconContainer.className = "w-16 h-16 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-3xl mx-auto shadow-sm";
+                iconContainer.innerHTML = '<i class="fa-solid fa-medal"></i>';
+                card.className = "max-w-xl mx-auto p-4 sm:p-5 rounded-2xl bg-blue-50 border-2 border-blue-400 text-right space-y-2 shadow-xs";
+                card.innerHTML = `
+                    <div class="flex items-center gap-2 text-blue-800 font-black text-sm sm:text-base">
+                        <i class="fa-solid fa-award text-blue-600 text-lg"></i>
+                        <span>التقدير: جيد جداً (من 90% إلى 94%)</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-blue-950 leading-relaxed font-bold">
+                        أداء طيب يا ${name}، إجاباتك تدل على استيعابك للمفاهيم الأساسية لتنظيف البيانات وتحويلها. راجع النقاط البسيطة التي أخطأت فيها في القائمة بالأسفل لتصل للدرجة الكاملة.
+                    </p>
+                `;
+            } else {
+                iconContainer.className = "w-16 h-16 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-3xl mx-auto shadow-sm";
+                iconContainer.innerHTML = '<i class="fa-solid fa-book-open-reader"></i>';
+                card.className = "max-w-xl mx-auto p-4 sm:p-5 rounded-2xl bg-amber-50 border-2 border-amber-400 text-right space-y-2 shadow-xs";
+                card.innerHTML = `
+                    <div class="flex items-center gap-2 text-amber-900 font-black text-sm sm:text-base">
+                        <i class="fa-solid fa-circle-exclamation text-amber-600 text-lg"></i>
+                        <span>النتيجة: أقل من 90% — تحتاج إلى مزيد من المذاكرة</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-amber-950 leading-relaxed font-bold">
+                        يا ${name}، كانت الأسئلة تحتاج إلى تركيز وفهم دقيق، وتوضح النتيجة أنك تحتاج إلى مراجعة الشرح بتركيز أكبر وفهم استجابات القيم المفقودة، والتعامل مع القيم الشاذة والمكررة، والفرق بين Min–Max والتوحيد القياسي، والمحور والربط والتجميع. راجع مراجعة الأسئلة بالأسفل وأعد الاختبار لتثبيت المعلومة.
+                    </p>
+                `;
+            }
+        }
+
+        function renderDetailedReview() {
+            const container = document.getElementById('quizReviewList');
+            if (!container) return;
+
+            let reviewHtml = '';
+
+            quizBank.forEach((qItem, idx) => {
+                const userChoiceIdx = selectedOptions[idx];
+                const isCorrect = userChoiceIdx === qItem.correctIndex;
+                const wasAnswered = userChoiceIdx !== null;
+
+                const statusBadge = isCorrect
+                    ? '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-100 text-emerald-800 border border-emerald-200"><i class="fa-solid fa-circle-check text-emerald-600"></i> إجابة صحيحة</span>'
+                    : '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black bg-rose-100 text-rose-800 border border-rose-200"><i class="fa-solid fa-circle-xmark text-rose-600"></i> إجابة خاطئة</span>';
+
+                const borderCardClass = isCorrect
+                    ? 'border-emerald-200 bg-white'
+                    : 'border-rose-200 bg-rose-50/20';
+
+                const userChoiceText = wasAnswered
+                    ? qItem.choices[userChoiceIdx]
+                    : 'لم تجب على هذا السؤال';
+
+                const correctAnswerText = qItem.choices[qItem.correctIndex];
+
+                reviewHtml += `
+                    <div class="p-4 rounded-xl border ${borderCardClass} text-xs sm:text-sm space-y-2.5 text-right transition">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                            <span class="font-black text-beschool-navy">السؤال ${idx + 1}: ${qItem.type}</span>
+                            ${statusBadge}
+                        </div>
+                        
+                        <p class="font-bold text-beschool-slate leading-relaxed">
+                            ${qItem.q}
+                        </p>
+
+                        <div class="space-y-1.5 pt-1">
+                            <div class="p-2.5 rounded-lg ${isCorrect ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-rose-50 text-rose-900 border border-rose-200'}">
+                                <strong>إجابتك:</strong> ${userChoiceText}
+                            </div>
+                            
+                            ${!isCorrect ? `
+                                <div class="p-2.5 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200">
+                                    <strong>الإجابة الصحيحة المعتمدة:</strong> ${correctAnswerText}
+                                </div>
+                            ` : ''}
+                        </div>
+
+                        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 text-[11px] leading-relaxed">
+                            <strong class="text-beschool-navy block mb-0.5"><i class="fa-regular fa-lightbulb text-amber-500 ml-1"></i> التوضيح العلمي:</strong>
+                            ${reviewExplainHtml(qItem, idx)}
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = reviewHtml;
+        }
+
+        function resetQuizEngine() {
+            curQIdx = 0;
+            selectedOptions = new Array(quizBank.length).fill(null);
+            document.getElementById('quizScoreboard').classList.add('hidden');
+            document.getElementById('quizContainer').classList.remove('hidden');
+            document.getElementById('btnNextQ').classList.remove('hidden');
+            renderQuestion();
+            window.scrollTo({ top: 350, behavior: 'smooth' });
+        }
+
+
+        window.onload = function () {
+            try { detectEgyptianVoiceL52(); } catch (e) { }
+            try { setGigo(0); } catch (e) { }
+            try { setMiss('obs'); } catch (e) { }
+            try { renderOut(); } catch (e) { }
+            try { setFmt('before'); } catch (e) { }
+            try { setSc('raw'); } catch (e) { }
+            try { setRs('pivot'); } catch (e) { }
+            try { renderFlashcards(); } catch (e) { }
+            try { renderTF(); } catch (e) { }
+            try { renderMatch(); } catch (e) { }
+            try { renderFill(); } catch (e) { }
+            try { renderEssays(); } catch (e) { }
+            try { renderQuestion(); } catch (e) { }
+        };
+    </script>
+</body>
+</html>
